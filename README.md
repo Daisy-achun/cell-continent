@@ -23,7 +23,7 @@ opening `index.html` straight from the disk (`file://`) will not load the pictur
 cd dist && python3 -m http.server 8080
 ```
 
-It plays in both orientations on a phone and follows the way the phone is held; there is no rotation lock.
+A phone held upright is asked to turn sideways first. Choosing 仍然竖屏玩 keeps portrait for that visit; turning upright again shows the hint unless that was chosen. There is no rotation lock.
 
 ## Where things are
 
