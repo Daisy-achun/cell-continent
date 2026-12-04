@@ -16,8 +16,11 @@ npm run build
 ```
 
 Then upload the whole `dist/` folder to any static host (GitHub Pages, Netlify, Vercel, a CDN bucket) and open `index.html`.
-The game is `dist/index.html`, `dist/game.js` and the pictures in `dist/art/` (about 1.65 MB in all). It needs a web server:
-opening `index.html` straight from the disk (`file://`) will not load the pictures. To try it locally:
+The hosted game is `dist/index.html`, `dist/game.js` and the pictures in `dist/art/` (about 1.65 MB in all).
+
+To send someone a file they can double-click, use `dist/cell-continent.html` (about 1.9 MB). It is the same game with the script and card drawings baked in, so no web server is needed. Fonts still load from Google when the network is available.
+
+To try the multi-file `dist/` locally:
 
 ```bash
 cd dist && python3 -m http.server 8080
