@@ -1,0 +1,3 @@
+interface:
+  display_name: "创意生成助手"
+  short_description: "将创意做成适配手机竖屏和 16:9 小窗的 HTML 作品，连同名称、截图和描述打包为 ZIP。"

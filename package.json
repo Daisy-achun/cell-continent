@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node build.js",
     "shots": "node tools/shots.js",
-    "ledger": "node tools/ledger.js"
+    "ledger": "node tools/ledger.js",
+    "pack": "node tools/pack-skill.js"
   },
   "devDependencies": {
     "esbuild": "^0.24.2",

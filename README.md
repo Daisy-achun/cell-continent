@@ -20,10 +20,28 @@ The hosted game is `dist/index.html`, `dist/game.js`, `dist/fonts/` (local subse
 
 To send someone a file they can double-click, use `dist/cell-continent.html` (about 3 MB). It is the same game with the script, fonts, and card drawings baked in, so no web server and no network are needed.
 
-To pack a submission ZIP with playable files at the ZIP root (no `dist/` nesting, no `__MACOSX` / `.DS_Store`):
+### Skill delivery ZIP（创意生成助手）
+
+Root of the ZIP must contain exactly three files — nothing else:
+
+| file | role |
+|---|---|
+| `index.html` | single offline HTML (all JS / fonts / art inlined) |
+| `preview.png` | real 16:9 screenshot of the phone small-window layout (`宽×9 = 高×16`) |
+| `metadata.jsonl` | one UTF-8 JSON line: `{"name","description"}` |
 
 ```bash
-cd dist && zip -r -X ../cell-continent.zip index.html game.js art fonts
+npm run pack
+# writes dist/细胞大陆.zip
+```
+
+Or by hand after `npm run build`:
+
+```bash
+mkdir -p dist/skill-pack
+cp dist/cell-continent.html dist/skill-pack/index.html
+cp preview.png metadata.jsonl dist/skill-pack/
+cd dist/skill-pack && zip -r -X ../细胞大陆.zip index.html preview.png metadata.jsonl
 ```
 
 To try the multi-file `dist/` locally:
@@ -32,7 +50,7 @@ To try the multi-file `dist/` locally:
 cd dist && python3 -m http.server 8080
 ```
 
-A phone held upright is asked to turn sideways first. Choosing 仍然竖屏玩 keeps portrait for that visit; turning upright again shows the hint unless that was chosen. There is no rotation lock.
+A phone held upright is asked to turn sideways first. Choosing 仍然竖屏玩 keeps portrait for that visit; turning upright again shows the hint unless that was chosen. There is no rotation lock. 16:9 embedded windows are already landscape-aspect, so the rotate hint does not cover them.
 
 ## Where things are
 
