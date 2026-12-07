@@ -5,6 +5,7 @@ fs.mkdirSync('dist', { recursive: true });
 esbuild.buildSync({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: 'es2020', outfile: 'dist/game.js', legalComments: 'none' });
 fs.copyFileSync('index.html', 'dist/index.html');
 fs.rmSync('dist/art', { recursive: true, force: true }); fs.cpSync('art', 'dist/art', { recursive: true });
+fs.rmSync('dist/fonts', { recursive: true, force: true }); fs.cpSync('fonts', 'dist/fonts', { recursive: true });
 
 let js = fs.readFileSync('dist/game.js', 'utf8');
 let html = fs.readFileSync('dist/index.html', 'utf8');
@@ -16,6 +17,12 @@ for (const name of fs.readdirSync('art').filter((n) => n.endsWith('.webp')).sort
   if (!js.includes(from)) throw new Error(`missing ${from} in game.js`);
   js = js.split(from).join(to);
   html = html.split(from).join(to);
+}
+for (const name of fs.readdirSync('fonts').filter((n) => n.endsWith('.woff2')).sort((a, b) => b.length - a.length)) {
+  const data = `data:font/woff2;base64,${fs.readFileSync(path.join('fonts', name)).toString('base64')}`;
+  const from = `./fonts/${name}`;
+  if (!html.includes(from)) throw new Error(`missing ${from} in index.html`);
+  html = html.split(from).join(data);
 }
 const tag = '<script src="./game.js"></script>';
 if (!html.includes(tag)) throw new Error('expected game.js script tag in index.html');

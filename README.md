@@ -16,9 +16,15 @@ npm run build
 ```
 
 Then upload the whole `dist/` folder to any static host (GitHub Pages, Netlify, Vercel, a CDN bucket) and open `index.html`.
-The hosted game is `dist/index.html`, `dist/game.js` and the pictures in `dist/art/` (about 1.65 MB in all).
+The hosted game is `dist/index.html`, `dist/game.js`, `dist/fonts/` (local subsets, no CDN), and the pictures in `dist/art/` (about 2.5 MB in all).
 
-To send someone a file they can double-click, use `dist/cell-continent.html` (about 1.9 MB). It is the same game with the script and card drawings baked in, so no web server is needed. Fonts still load from Google when the network is available.
+To send someone a file they can double-click, use `dist/cell-continent.html` (about 3 MB). It is the same game with the script, fonts, and card drawings baked in, so no web server and no network are needed.
+
+To pack a submission ZIP with playable files at the ZIP root (no `dist/` nesting, no `__MACOSX` / `.DS_Store`):
+
+```bash
+cd dist && zip -r -X ../cell-continent.zip index.html game.js art fonts
+```
 
 To try the multi-file `dist/` locally:
 
