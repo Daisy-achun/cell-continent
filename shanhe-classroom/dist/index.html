@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="山河课堂是一个竖屏的中国河流地貌互动模拟器，适合在手机上学习地理。五个场景（壶口瀑布、长江三峡瞿塘峡、黄土高原董志塬、黄河三角洲、都江堰）的地形来自真实高程数据，可以在上面降雨、放洪水、筑坝、挖掘，实时观察流水侵蚀与泥沙堆积。每个场景配有操作提示、随操作出现的讲解和地质演化年表。深色三维地形沙盘风格，类似地理沙盒、侵蚀模拟、地貌演化教学工具。">
+<meta name="description" content="山河课堂是一个横屏的中国河流地貌互动模拟器，适合在电脑或横置手机上学习地理。五个场景（壶口瀑布、长江三峡瞿塘峡、黄土高原董志塬、黄河三角洲、都江堰）的地形来自真实高程数据，可以在上面降雨、放洪水、筑坝、挖掘，实时观察流水侵蚀与泥沙堆积。每个场景配有操作提示、随操作出现的讲解和地质演化年表。深色三维地形沙盘风格，类似地理沙盒、侵蚀模拟、地貌演化教学工具。">
 <meta name="format-detection" content="telephone=no">
 <title>山河课堂 · 中国河流地貌模拟器</title>
 <style>
@@ -104,16 +104,16 @@ body.riding #cap{bottom:calc(52px + env(safe-area-inset-bottom,0px));font-size:2
   #dropR{top:calc(176px + env(safe-area-inset-top,0px));font-size:13px}
 }
 
-/* ---- portrait classroom edition ---- */
-body{background:#020304}
-#app{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,max(360px,calc(100dvh*.5625)));overflow:hidden;background:#07090c;container-type:size}
-#pPlaces{position:absolute;pointer-events:auto;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));transition:opacity .8s;touch-action:pan-x}
-#pPlaces button{padding:8px 12px;font-size:13.5px;flex:0 0 auto}
-#hd{top:calc(58px + env(safe-area-inset-top,0px))}
-#clock{top:calc(56px + env(safe-area-inset-top,0px))}
-#hd h1{font-size:23px;white-space:nowrap}
-#scSub{font-size:12.5px;color:#cfc8b6;margin-top:3px;text-shadow:0 1px 8px rgba(7,9,12,.75);white-space:nowrap}
-#hd{max-width:50cqw}#hd p{margin-top:8px}#tnote{max-width:40cqw}
+/* ---- landscape classroom edition ---- */
+body{background:#07090c}
+#app{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#07090c;container-type:size}
+#pPlaces{position:absolute;pointer-events:auto;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));transition:opacity .8s;touch-action:pan-x;justify-content:center}
+#pPlaces button{padding:8px 14px;font-size:13.5px;flex:0 0 auto}
+#hd{top:calc(54px + env(safe-area-inset-top,0px))}
+#clock{top:calc(52px + env(safe-area-inset-top,0px))}
+#hd h1{font-size:26px;white-space:nowrap}
+#scSub{font-size:13px;color:#cfc8b6;margin-top:3px;text-shadow:0 1px 8px rgba(7,9,12,.75);white-space:nowrap}
+#hd{max-width:min(420px,46cqw)}#hd p{margin-top:8px}#tnote{max-width:42cqw}
 #lesson{pointer-events:auto;display:flex;align-items:stretch;gap:6px;background:rgba(20,23,28,.93);border:1px solid rgba(233,201,138,.38);border-radius:14px;padding:5px;transition:border-color .4s,background .4s}
 #lesson.ok{border-color:rgba(236,230,216,.3);background:rgba(24,27,33,.96)}
 #lsMain{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;text-align:left;white-space:normal;padding:5px 6px;border-radius:10px;font-size:13.5px;line-height:1.45;color:#ece6d8}
@@ -128,17 +128,22 @@ body{background:#020304}
 #era div{cursor:pointer;user-select:none;-webkit-user-select:none}
 #era div.past{color:#bdb7a8}
 #era div.on{border-color:#e9a15a;color:#ece6d8}#era div.on b{color:#f6efdf}
-#leg{bottom:calc(186px + env(safe-area-inset-bottom,0px))}
-#cap{bottom:calc(214px + env(safe-area-inset-bottom,0px))}
+#leg{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+#cap{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+#dock{align-items:stretch;max-width:min(1100px,100%);margin:0 auto;left:50%;right:auto;transform:translateX(-50%);width:100%;box-sizing:border-box}
+#lesson{max-width:720px;margin:0 auto}
+#tray{display:flex;flex-direction:column;align-items:center}
+#pTools,#pViews{justify-content:center;width:fit-content;max-width:100%}
+#bar{justify-content:center;gap:12px}
 
 #dropR{top:calc(170px + env(safe-area-inset-top,0px))}
 #split span{top:calc(150px + env(safe-area-inset-top,0px))}
 body.riding #pPlaces{opacity:0;pointer-events:none}
 body.riding #lesson{visibility:hidden}
 /* ---- simplified layout: one row each for places, tools, tabs ---- */
-#pPlaces button{flex:1 1 auto;padding:8px 6px;text-align:center}
+#pPlaces button{flex:0 1 auto;padding:8px 16px;text-align:center}
 #tp button,#tp #tReset{width:40px}#tp #tRate{min-width:46px}#tp #tPlay{width:48px}
-#pTools button,#pViews button{flex:1 1 0;padding:9px 0;text-align:center}
+#pTools button,#pViews button{flex:0 0 auto;padding:9px 14px;text-align:center}
 #tabs button{padding:8px 16px}
 #seaRow{display:flex;align-items:center;gap:14px;margin-bottom:8px;padding:4px 18px;font-size:13px;color:#cfc8b6;background:rgba(14,16,19,.78);border:1px solid rgba(236,230,216,.13);border-radius:999px}
 #seaRow input{flex:1;width:auto;min-width:0}
@@ -190,6 +195,7 @@ body.riding #lesson{visibility:hidden}
 </style>
 </head>
 <body>
+<div id="app">
 <canvas id="gl"></canvas><canvas id="xf" hidden></canvas>
 <div id="ui">
   <div class="grp" id="pPlaces"></div>
@@ -215,6 +221,7 @@ body.riding #lesson{visibility:hidden}
   <div id="guide" hidden><svg id="gLine" hidden><line/><polygon/></svg><div class="gt" id="gA" hidden><i></i><span></span></div><div class="gt" id="gB" hidden><i></i><span></span></div><div id="gNotes"></div><div id="gPtr" hidden></div></div>
 </div>
 <div id="fail" hidden><div><b class="sf" style="font-size:24px;font-weight:400;color:#f3ecdc">山河课堂</b><br><br><span id="failmsg">本作品在显卡上模拟水流与侵蚀，需要支持浮点渲染目标的 WebGL2。此浏览器不支持，因此这里无法如实呈现任何内容。</span></div></div>
+</div>
 <script src="./assets/game.js"></script>
 </body>
 </html>
