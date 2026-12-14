@@ -1,15 +1,12 @@
 /* 横屏提示 + 小工具锁竖屏时的「假横屏」布局。
-   小红书小工具常锁住网页宽高：手机横了，innerWidth 仍是竖的，所以单靠 CSS orientation 没反应。
-   这里用 screen / orientation / getWindowInfo 识别真实朝向；若窗口仍竖，则旋转 #stage 并重映射触点。 */
+   手机横过来后自动启用横屏布局；仅保留「仍然竖屏玩」出口，不要求用户再选横屏按钮。 */
 (function () {
   var el = document.getElementById('rotate');
   var btn = document.getElementById('rotOk');
-  var forceBtn = document.getElementById('rotForce');
   var stage = document.getElementById('stage');
   if (!el || !btn || !stage) return;
 
   var allowPortrait = false;
-  var forceManual = false;
   var forced = false;
   var xhsLand = false;
 
@@ -31,7 +28,6 @@
       if (o === 90 || o === -90) return true;
     } catch (e) {}
     try {
-      // 弱信号：部分机型 screen 宽高不会随旋转变，仅作兜底
       if (screen.width && screen.height && screen.width > screen.height) return true;
     } catch (e) {}
     return false;
@@ -49,7 +45,6 @@
     if (forced === on) return;
     forced = on;
     document.body.classList.toggle('force-land', on);
-    // 通知游戏按交换后的宽高重设画布
     try {
       window.dispatchEvent(new Event('resize'));
     } catch (e) {}
@@ -67,49 +62,32 @@
     }
 
     if (vpLand) {
-      // 真实横屏视口：正常玩
       el.classList.add('off');
-      forceManual = false;
       setForced(false);
       return;
     }
 
-    if (forceManual || devLand) {
-      // 手机已横，或用户点了「横屏布局继续」，但网页窗口仍竖 → 假横屏
+    if (devLand) {
+      // 手机已横 → 自动假横屏，无需再点按钮
       el.classList.add('off');
       setForced(true);
       return;
     }
 
-    // 竖着拿手机：显示提示
     el.classList.remove('off');
     setForced(false);
   }
 
   btn.addEventListener('click', function () {
     allowPortrait = true;
-    forceManual = false;
     el.classList.add('off');
     setForced(false);
   });
 
-  if (forceBtn) {
-    forceBtn.addEventListener('click', function () {
-      allowPortrait = false;
-      forceManual = true;
-      el.classList.add('off');
-      setForced(true);
-    });
-  }
-
-  // 把竖屏窗口上的触点，映射到旋转后的逻辑横屏坐标（供游戏摇杆 / 拖视使用）
   function remapEvent(e) {
     if (!forced) return;
     var W = window.innerWidth || 0;
-    var H = window.innerHeight || 0;
-    if (W < 1 || H < 1) return;
-    // stage: width=100vh(=H), height=100vw(=W), rotate(90deg) translateY(-100%), origin top left
-    // 屏幕 (sx,sy) → 逻辑 (sy, W - sx)
+    if (W < 1) return;
     var sx = e.clientX;
     var sy = e.clientY;
     var lx = sy;
@@ -139,7 +117,6 @@
     }
   } catch (e) {}
 
-  // 小红书：用屏幕尺寸 vs 窗口尺寸再确认一次朝向（可开可关）
   function pollXhs() {
     try {
       var mt = window.xhs && window.xhs.miniTool;

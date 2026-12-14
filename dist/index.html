@@ -249,17 +249,35 @@ body.touch #toast{bottom:196px;width:max-content;max-width:calc(100vw - 28px);fo
 body.touch #joy{left:max(20px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom))}
 body.touch .tbtns{right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}
 @media (orientation:landscape){
-  body.touch #toast{bottom:14px;max-width:calc(100vw - 400px)}
-  body.touch #region{top:max(12px,env(safe-area-inset-top))}
-  body.touch .bl{top:auto;bottom:max(170px,calc(env(safe-area-inset-bottom) + 170px))}
+  /* 横屏短高：顶栏收紧，底栏控件缩小，避免互相遮挡 */
+  body.touch #quest{top:max(8px,env(safe-area-inset-top));max-width:calc(100vw - 200px);padding:7px 12px}
+  body.touch .tools{top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));gap:4px}
+  body.touch .tool{min-width:40px;min-height:40px;padding:5px;border-radius:12px}
+  body.touch #region{top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);bottom:auto}
+  body.touch .bl{left:max(10px,env(safe-area-inset-left));top:auto;bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px))}
+  body.touch #atp{width:132px;padding:5px 8px}
+  body.touch #toast{bottom:max(12px,env(safe-area-inset-bottom));max-width:min(420px,calc(100vw - 300px));z-index:6}
+  body.touch #joy{left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:104px;height:104px}
+  body.touch #knob{width:44px;height:44px}
+  body.touch .tbtns{right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));gap:8px;grid-template-columns:repeat(2,52px)}
+  body.touch .tbtns button{width:52px;height:52px;font-size:12px}
+  body.touch .tbtns .main{width:64px;height:64px}
+  body.touch #prompt{bottom:88px}
 }
-/* 小工具锁竖屏时的「假横屏」：旋转舞台；vw/vh 仍按锁竖视口，逻辑宽=100vh、逻辑高=100vw */
-body.force-land.touch #toast{bottom:14px;max-width:calc(100vh - 400px)}
-body.force-land.touch #region{top:max(12px,env(safe-area-inset-top))}
-body.force-land.touch .bl{top:auto;bottom:max(170px,calc(env(safe-area-inset-bottom) + 170px))}
-body.force-land.touch #quest{max-width:calc(100vh - 180px)}
-body.force-land.touch #joy{left:max(20px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom))}
-body.force-land.touch .tbtns{right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}
+/* 小工具锁竖屏时的「假横屏」：逻辑宽=100vh、逻辑高=100vw；控件避让与真横屏一致 */
+body.force-land.touch #quest{top:max(8px,env(safe-area-inset-top));max-width:calc(100vh - 200px);padding:7px 12px}
+body.force-land.touch .tools{top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));gap:4px}
+body.force-land.touch .tool{min-width:40px;min-height:40px;padding:5px;border-radius:12px}
+body.force-land.touch #region{top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);bottom:auto}
+body.force-land.touch .bl{left:max(10px,env(safe-area-inset-left));top:auto;bottom:max(118px,calc(env(safe-area-inset-bottom) + 118px))}
+body.force-land.touch #atp{width:132px;padding:5px 8px}
+body.force-land.touch #toast{bottom:max(12px,env(safe-area-inset-bottom));max-width:min(420px,calc(100vh - 300px));z-index:6}
+body.force-land.touch #joy{left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:104px;height:104px}
+body.force-land.touch #knob{width:44px;height:44px}
+body.force-land.touch .tbtns{right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));gap:8px;grid-template-columns:repeat(2,52px)}
+body.force-land.touch .tbtns button{width:52px;height:52px;font-size:12px}
+body.force-land.touch .tbtns .main{width:64px;height:64px}
+body.force-land.touch #prompt{bottom:88px}
 #stage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 body.force-land #stage{
   width:100vh;height:100vw;
@@ -296,13 +314,11 @@ html,body{background:#0b0a1f}
 #rotate{position:fixed;inset:0;z-index:80;background:#03060c;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-size:13px;letter-spacing:.4em;color:rgba(238,244,255,.62);text-align:center;line-height:2;-webkit-tap-highlight-color:transparent}
 #rotate svg{width:64px;height:64px;color:#eef4ff;stroke-width:1.6;animation:rotphone 2.4s ease-in-out infinite}
 @keyframes rotphone{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
-#rotate .acts{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px}
-#rotate button{background:rgba(238,244,255,.12);border:1px solid rgba(238,244,255,.35);border-radius:999px;padding:12px 22px;font-size:13px;color:rgba(238,244,255,.88);letter-spacing:.2em;touch-action:manipulation}
-#rotate button.primary{background:rgba(238,244,255,.22);border-color:rgba(238,244,255,.55)}
-/* 竖屏触屏显示横屏提示；真横屏 / 假横屏 / 「仍然竖屏玩」后隐藏。由 rotate.js 控制 .off */
+#rotate button{margin-top:8px;background:rgba(238,244,255,.12);border:1px solid rgba(238,244,255,.35);border-radius:999px;padding:12px 22px;font-size:13px;color:rgba(238,244,255,.88);letter-spacing:.2em;touch-action:manipulation}
+/* 竖屏触屏显示横屏提示；手机横过来后自动隐藏并进入横屏布局。由 rotate.js 控制 .off */
 @media (orientation:portrait) and (pointer:coarse){#rotate:not(.off){display:flex}}
 #rotate.off{display:none!important}
-#rotate .sub{margin-top:4px;font-size:11px;letter-spacing:.12em;color:rgba(238,244,255,.38);line-height:1.6;max-width:16em}
+#rotate .sub{margin-top:4px;font-size:11px;letter-spacing:.12em;color:rgba(238,244,255,.38);line-height:1.6;max-width:18em}
 .ld{color:#cfc6ea}
 #title .brand h1{color:#fff7ec;text-shadow:0 2px 18px rgba(0,0,0,.35)}
 #title .brand p,#title .eyebrow,#title .brand .en,#title .chips{color:#c9c0e6}
@@ -391,11 +407,8 @@ html,body{background:#0b0a1f}
 <div id="rotate" role="dialog" aria-modal="true" aria-label="请把手机横过来">
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="4"/><path d="M29 50h6"/></svg>
   <div>请把手机横过来</div>
-  <div class="sub">若已经横过来仍停在这页，多半是小红书窗口锁了竖屏：可点「横屏布局继续」，或继续竖着玩</div>
-  <div class="acts">
-    <button type="button" class="primary" id="rotForce">横屏布局继续</button>
-    <button type="button" id="rotOk">仍然竖屏玩</button>
-  </div>
+  <div class="sub">横过来后会自动进入横屏；也可以继续竖着玩</div>
+  <button type="button" id="rotOk">仍然竖屏玩</button>
 </div>
 <script src="./rotate.js"></script>
 <script src="./game.js"></script>

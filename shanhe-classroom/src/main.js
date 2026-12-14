@@ -643,7 +643,7 @@ function stormList(){const sc=SC[S.sc],o=new Float32Array(24);let k=0;
   for(const s of S.storms){if(k>=5)break;const z=(s.z||45)*s.life/(s.L||500);o.set([s.x,s.y,z>10?z:z*.15,(s.w||.06)*N],k*4);k++} // below 10 it is handed over as a light shower, so the rain tails off without a jump
   if(br.mode==='w'){const h=Math.min(1,(T()-br.t0)/720);o.set([br.b[0],br.b[1],45+105*h,(.055+.03*h)*N],k*4)}
   return o}
-function brushP(){const ns=N/512,B=br.mode?BR[br.mode]:null,bm=B?B[0]:0,bp=B?[B[1]*N,B[2]*(B[3]?ns:1)]:[1,0],ubr=[br.a[0],br.a[1],br.b[0],br.b[1]];if(br.mode==='d'&&T()-br.t>=12)bp[1]=0;if(br.mode==='q'){const k=Math.min(1,(T()-br.t0)/480);bp[0]=(.02+.03*k)*N;bp[1]=.075+.45*k}return{bm,bp,ubr}}
+function brushP(){const ns=N/512,B=br.mode?BR[br.mode]:null,bm=B?B[0]:0,bp=B?[B[1]*N,B[2]*(B[3]?ns:1)]:[1,0],ubr=[br.a[0],br.a[1],br.b[0],br.b[1]];if(br.mode==='q'){const k=Math.min(1,(T()-br.t0)/480);bp[0]=(.02+.03*k)*N;bp[1]=.075+.45*k}return{bm,bp,ubr}}
 // a brush tick while time is stopped: the brush acts on the land and water, nothing else moves. Logged as 'T' events so links replay it.
 function editTick(){if(br.mode&&T()-br.t>=8)br.a=br.b;S.etk++;if(!br.mode||br.mode==='w')return;const p=brushP();
   gl.viewport(0,0,N,N);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);
@@ -1096,7 +1096,7 @@ function toolDown(h){lastHit=h;lastSent=h;U[S.tool]=1;gdDown(h);if(S.tool==='x')
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ptr.set(e.pointerId,[e.clientX,e.clientY]);const first=!S.touched;touch();$('linkbox').hidden=true;if(S.ride){endRide();pmode='orbit';return}
   if(S.replay){if(ptr.size>1){pmode='two';const p=[...ptr.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}else pmode=S.tool==='n'&&(e.button===2||e.shiftKey)===!!S.hm?'pan':'orbit';return}
-  if(ptr.size===1){if(S.tool==='n'){pmode=(e.button===2||e.shiftKey)===!!S.hm?'pan':'orbit';return}const h=(e.button===2||e.shiftKey)?null:pick(e.clientX,e.clientY);if(h){pmode='tool';toolDown(h);if(first&&S.tool==='w')say(COARSE?'下雨了。单指拖动可旋转大地，双指捏合缩放。':'下雨了。拖动暗处，或按住右键拖动，即可旋转大地。',5)}else pmode='orbit'}
+  if(ptr.size===1){if(S.tool==='n'){pmode=(e.button===2||e.shiftKey)===!!S.hm?'pan':'orbit';return}const h=(e.button===2||e.shiftKey)?null:pick(e.clientX,e.clientY);if(h){pmode='tool';toolDown(h);if(first&&S.tool==='w')say(COARSE?'下雨了。单指拖动可旋转大地，双指捏合缩放。':'下雨了。拖动暗处，或按住右键拖动，即可旋转大地。',5)}else if(COARSE&&BR[S.tool])pmode=null;else pmode='orbit'}
   else{if(pmode==='tool'&&BR[S.tool]){pushEv('e',0,0);applyLast()}pmode='two';const p=[...ptr.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}});
 let pinch=0;
 cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);
