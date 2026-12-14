@@ -193,6 +193,11 @@ body.riding #lesson{visibility:hidden}
 @keyframes gdash{to{stroke-dashoffset:-11}}
 #seaRow.gdo{color:#17150f}
 @media(prefers-reduced-motion:reduce){.gt i,.gc i,#gPtr::after,.gdo,#gLine line{animation:none!important}.gdo{background-color:#ffd27a}}
+
+/* preview.png 截图模式：只留地貌，隐藏全部文字/按钮 */
+body.preview #ui,body.preview #fail{display:none!important}
+body.preview #gl{z-index:1}
+
 /* 16:9 小窗：压缩说明条，不改地形渲染 */
 @media (max-height:460px){
   #hd p,#scSub{display:none}
@@ -234,6 +239,14 @@ body.riding #lesson{visibility:hidden}
 </div>
 <div id="fail" hidden><div><b class="sf" style="font-size:24px;font-weight:400;color:#f3ecdc">山河课堂</b><br><br><span id="failmsg">本作品在显卡上模拟水流与侵蚀，需要支持浮点渲染目标的 WebGL2。此浏览器不支持，因此这里无法如实呈现任何内容。</span></div></div>
 </div>
+<script>
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get('preview')==='1'||q.get('preview')==='true'){document.body.classList.add('preview');}
+  }catch(e){}
+})();
+</script>
 <script src="./assets/game.js"></script>
 </body>
 </html>
