@@ -1069,8 +1069,10 @@ $('bSnd').onclick=()=>{try{if(!AU.A){const C=window.AudioContext||window.webkitA
   AU.on=!AU.on;AU.on?AU.A.ctx.resume():AU.A.ctx.suspend();$('bSnd').textContent='声音：'+(AU.on?'开':'关');$('bSnd').setAttribute('aria-pressed',AU.on)}catch(e){AU.on=false}};
 document.addEventListener('visibilitychange',()=>{if(AU.A&&AU.on)document.hidden?AU.A.ctx.suspend():AU.A.ctx.resume()});
 $('bLink').onclick=()=>{const h='#'+encode();try{history.replaceState(null,'',h)}catch(e){try{location.hash=h}catch(_){}}
-  const url=location.href.split('#')[0]+h;const fb=()=>{$('linkbox').hidden=false;const t=$('linktxt');t.value=url;t.focus();t.select()};
-  try{navigator.clipboard.writeText(url).then(()=>say('链接已复制。朋友打开后会重建这片大地。',4),fb)}catch(e){fb()}};
+  const url=location.href.split('#')[0]+h;
+  // 小工具禁用 clipboard API：弹出可选中文本框，引导长按复制（不改变地貌与主交互）
+  $('linkbox').hidden=false;const t=$('linktxt');t.value=url;t.focus();t.select();
+  say('请长按选中链接复制。朋友打开后会重建这片大地。',4)};
 $('linkbox').onpointerdown=e=>{if(e.target.id!=='linktxt')$('linkbox').hidden=true};
 const slide=(id,k,f)=>{$(id).oninput=e=>{touch();if(S.ride||S.replay)return;const v=e.target.value/1295;U[k]=1;pushEv(k,v,0);applyLast();if(f)f(v)}};
 slide('sSea','l');

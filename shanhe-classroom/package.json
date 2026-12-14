@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.js",
     "start": "node build.js && node ../tools/serve-shanhe.js",
-    "pack": "node pack.js"
+    "pack": "node pack.js",
+    "pack:minitool": "node pack-minitool.js"
   },
   "devDependencies": {
     "esbuild": "^0.24.2"

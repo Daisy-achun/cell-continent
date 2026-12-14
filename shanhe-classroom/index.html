@@ -251,34 +251,7 @@ body.preview #gl{z-index:1}
 </div>
 <div id="fail" hidden><div><b class="sf" style="font-size:24px;font-weight:400;color:#f3ecdc">山河课堂</b><br><br><span id="failmsg">本作品在显卡上模拟水流与侵蚀，需要支持浮点渲染目标的 WebGL2。此浏览器不支持，因此这里无法如实呈现任何内容。</span></div></div>
 </div>
-<script>
-(function(){
-  function hideChrome(){
-    try{
-      var q=new URLSearchParams(location.search||'');
-      if(q.get('preview')==='1'||q.get('preview')==='true') return true;
-    }catch(e){}
-    var w=window.innerWidth||0, h=window.innerHeight||0;
-    if(h<1||w<1) return false;
-    var ratio=w/h;
-    // 仅横屏矮小窗（抖音 AI 16:9 预览条）隐藏 UI；竖屏必须保留文字和按钮
-    if(ratio < 1.2) return false;
-    if(ratio>=1.45 && ratio<=1.95 && h<=520) return true;
-    try{
-      if(window.self!==window.top && ratio>=1.45 && ratio<=1.95 && h<=560) return true;
-    }catch(e){
-      if(ratio>=1.45 && ratio<=1.95 && h<=560) return true;
-    }
-    return false;
-  }
-  function sync(){
-    document.body.classList.toggle('preview', hideChrome());
-  }
-  sync();
-  addEventListener('resize', sync, {passive:true});
-  addEventListener('orientationchange', function(){ setTimeout(sync, 50); });
-})();
-</script>
+<script src="./assets/chrome.js"></script>
 <script src="./assets/game.js"></script>
 </body>
 </html>

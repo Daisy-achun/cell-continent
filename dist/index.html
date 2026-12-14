@@ -4,15 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>细胞大陆</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a gentle, curious museum guide; quiet UI that lets the clay world speak
    IDEA: a hand-made clay nucleus on a glass slide, cut open so you can walk in
    PICTURE: the live 3D world fills the screen; UI floats on it like paper labels
-   COLOUR and TYPE: oat ground #f3ece2, ink plum #3b3346, molecule colours from the world; Noto Serif SC titles, Noto Sans SC text, Cormorant italic for Latin names
+   COLOUR and TYPE: oat ground #f3ece2, ink plum #3b3346; 离线包用系统衬线/无衬线（小工具禁止外链字体），观感接近原 Noto / Cormorant
    LAYOUT: title top-left, quest under it, tools top-right, ATP + mode bottom-left, map bottom-right, toasts bottom-centre, card on the right */
-:root{--bg:#f3ece2;--ink:#3b3346;--mute:#675d74;--paper:rgba(255,252,247,.93);--line:#e2d6c6;--serif:'Noto Serif SC',serif;--sans:'Noto Sans SC',system-ui,sans-serif;--latin:'Cormorant Garamond',serif;color-scheme:light}
+:root{--bg:#f3ece2;--ink:#3b3346;--mute:#675d74;--paper:rgba(255,252,247,.93);--line:#e2d6c6;--serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;--sans:system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC","Segoe UI",sans-serif;--latin:Georgia,"Times New Roman",serif;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-user-select:none;user-select:none;touch-action:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
@@ -284,8 +282,10 @@ html,body{background:#0b0a1f}
 #rotate{position:fixed;inset:0;z-index:80;background:#03060c;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-size:13px;letter-spacing:.4em;color:rgba(238,244,255,.62);text-align:center;line-height:2;-webkit-tap-highlight-color:transparent}
 #rotate svg{width:64px;height:64px;color:#eef4ff;stroke-width:1.6;animation:rotphone 2.4s ease-in-out infinite}
 @keyframes rotphone{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
-#rotate button{margin-top:8px;background:none;border:0;padding:0;font-size:11px;color:rgba(238,244,255,.32);letter-spacing:.3em;text-decoration:underline;text-underline-offset:6px;touch-action:manipulation}
+#rotate button{margin-top:8px;background:rgba(238,244,255,.12);border:1px solid rgba(238,244,255,.35);border-radius:999px;padding:12px 22px;font-size:13px;color:rgba(238,244,255,.88);letter-spacing:.2em;touch-action:manipulation}
 @media (orientation:portrait) and (pointer:coarse){#rotate:not(.off){display:flex}}
+/* 小红书等内嵌小工具常锁竖屏，转手机也改不了网页方向；不要挡住开玩 */
+html.xhs-embed #rotate{display:none!important}
 .ld{color:#cfc6ea}
 #title .brand h1{color:#fff7ec;text-shadow:0 2px 18px rgba(0,0,0,.35)}
 #title .brand p,#title .eyebrow,#title .brand .en,#title .chips{color:#c9c0e6}
@@ -374,12 +374,7 @@ html,body{background:#0b0a1f}
   <div>请把手机横过来</div>
   <button type="button" id="rotOk">仍然竖屏玩</button>
 </div>
-<script>
-/* Choosing portrait play stays for this visit. Turning upright again shows the hint, same as Northlight. */
-document.getElementById('rotOk').addEventListener('click', function () {
-  document.getElementById('rotate').classList.add('off');
-});
-</script>
+<script src="./rotate.js"></script>
 <script src="./game.js"></script>
 </body>
 </html>
