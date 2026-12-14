@@ -314,11 +314,11 @@ html,body{background:#0b0a1f}
 #rotate{position:fixed;inset:0;z-index:80;background:#03060c;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-size:13px;letter-spacing:.4em;color:rgba(238,244,255,.62);text-align:center;line-height:2;-webkit-tap-highlight-color:transparent}
 #rotate svg{width:64px;height:64px;color:#eef4ff;stroke-width:1.6;animation:rotphone 2.4s ease-in-out infinite}
 @keyframes rotphone{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
-#rotate button{margin-top:8px;background:rgba(238,244,255,.12);border:1px solid rgba(238,244,255,.35);border-radius:999px;padding:12px 22px;font-size:13px;color:rgba(238,244,255,.88);letter-spacing:.2em;touch-action:manipulation}
 /* 竖屏触屏显示横屏提示；手机横过来后自动隐藏并进入横屏布局。由 rotate.js 控制 .off */
 @media (orientation:portrait) and (pointer:coarse){#rotate:not(.off){display:flex}}
 #rotate.off{display:none!important}
-#rotate .sub{margin-top:4px;font-size:11px;letter-spacing:.12em;color:rgba(238,244,255,.38);line-height:1.6;max-width:18em}
+#rotate .sub{margin-top:4px;font-size:11px;letter-spacing:.12em;color:rgba(238,244,255,.38);line-height:1.7;max-width:18em}
+#rotate .rot-text{display:inline;margin-top:10px;font-size:12px;letter-spacing:.16em;color:rgba(238,244,255,.55);text-decoration:underline;text-underline-offset:4px;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}
 .ld{color:#cfc6ea}
 #title .brand h1{color:#fff7ec;text-shadow:0 2px 18px rgba(0,0,0,.35)}
 #title .brand p,#title .eyebrow,#title .brand .en,#title .chips{color:#c9c0e6}
@@ -407,8 +407,8 @@ html,body{background:#0b0a1f}
 <div id="rotate" role="dialog" aria-modal="true" aria-label="请把手机横过来">
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="4"/><path d="M29 50h6"/></svg>
   <div>请把手机横过来</div>
-  <div class="sub">横过来后会自动进入横屏；也可以继续竖着玩</div>
-  <button type="button" id="rotOk">仍然竖屏玩</button>
+  <div class="sub">横过来后会自动进入横屏</div>
+  <button type="button" class="rot-text" id="rotOk">仍然竖屏玩</button>
 </div>
 <script src="./rotate.js"></script>
 <script src="./game.js"></script>

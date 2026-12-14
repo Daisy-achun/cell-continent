@@ -1,5 +1,6 @@
 /* 横屏提示 + 小工具锁竖屏时的「假横屏」布局。
-   手机横过来后自动启用横屏布局；仅保留「仍然竖屏玩」出口，不要求用户再选横屏按钮。 */
+   小红书常锁住网页宽高：手机横了，CSS orientation / screen 宽高仍可能是竖的。
+   因此用：屏幕方向 API + 设备倾角 + 小红书 getWindowInfo，横过来后自动 force-land。 */
 (function () {
   var el = document.getElementById('rotate');
   var btn = document.getElementById('rotOk');
@@ -9,6 +10,8 @@
   var allowPortrait = false;
   var forced = false;
   var xhsLand = false;
+  var tiltLand = false;
+  var tiltSeen = false;
 
   function viewportLandscape() {
     var w = window.innerWidth || 0;
@@ -16,25 +19,34 @@
     return w > 0 && h > 0 && w > h;
   }
 
-  function deviceLandscape() {
-    if (viewportLandscape()) return true;
-    if (xhsLand) return true;
+  function orientationApiLandscape() {
     try {
       var t = screen.orientation && screen.orientation.type;
       if (t && String(t).indexOf('landscape') === 0) return true;
+      if (t && String(t).indexOf('portrait') === 0) return false;
     } catch (e) {}
     try {
       var o = window.orientation;
-      if (o === 90 || o === -90) return true;
+      if (o === 90 || o === -90 || o === 270) return true;
+      if (o === 0 || o === 180) return false;
     } catch (e) {}
-    try {
-      if (screen.width && screen.height && screen.width > screen.height) return true;
-    } catch (e) {}
+    return null; // unknown
+  }
+
+  function deviceLandscape() {
+    if (viewportLandscape()) return true;
+    if (xhsLand) return true;
+    var api = orientationApiLandscape();
+    if (api === true) return true;
+    if (api === false && !tiltLand) return false;
+    // 视口仍竖、API 不可靠时：用陀螺仪倾角判断是否已经横握
+    if (tiltSeen && tiltLand) return true;
     return false;
   }
 
   function isCoarsePointer() {
     try {
+      if (navigator.maxTouchPoints > 0) return true;
       return window.matchMedia('(pointer: coarse)').matches;
     } catch (e) {
       return true;
@@ -68,7 +80,6 @@
     }
 
     if (devLand) {
-      // 手机已横 → 自动假横屏，无需再点按钮
       el.classList.add('off');
       setForced(true);
       return;
@@ -78,11 +89,43 @@
     setForced(false);
   }
 
-  btn.addEventListener('click', function () {
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
     allowPortrait = true;
     el.classList.add('off');
     setForced(false);
   });
+
+  function onTilt(e) {
+    if (e.beta == null || e.gamma == null) return;
+    var b = e.beta;
+    var g = e.gamma;
+    // 竖握：|beta| 大、|gamma| 小；横握：|gamma| 明显更大
+    tiltLand = Math.abs(g) > 40 && Math.abs(g) > Math.abs(b) + 5;
+    tiltSeen = true;
+    sync();
+  }
+
+  function bindTilt() {
+    try {
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (r) {
+          if (r === 'granted') window.addEventListener('deviceorientation', onTilt, true);
+        }).catch(function () {});
+      } else {
+        window.addEventListener('deviceorientation', onTilt, true);
+      }
+    } catch (e) {}
+  }
+  bindTilt();
+  // iOS 等需要手势才能授权：点提示层时再试一次
+  el.addEventListener('pointerdown', function () {
+    try {
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function' && !tiltSeen) {
+        bindTilt();
+      }
+    } catch (e) {}
+  }, { passive: true });
 
   function remapEvent(e) {
     if (!forced) return;
@@ -109,25 +152,41 @@
   window.addEventListener('resize', sync, { passive: true });
   window.addEventListener('orientationchange', function () {
     setTimeout(sync, 50);
-    setTimeout(sync, 300);
+    setTimeout(sync, 200);
+    setTimeout(sync, 500);
   });
   try {
     if (screen.orientation && screen.orientation.addEventListener) {
-      screen.orientation.addEventListener('change', function () { setTimeout(sync, 50); });
+      screen.orientation.addEventListener('change', function () {
+        setTimeout(sync, 50);
+        setTimeout(sync, 300);
+      });
     }
   } catch (e) {}
+
+  function readXhsInfo(info) {
+    if (!info) return;
+    var sw = info.screenWidth || info.windowWidth || 0;
+    var sh = info.screenHeight || info.windowHeight || 0;
+    // 有的实现返回的是锁竖后的窗口；优先用 screen*，否则看 deviceOrientation 字段
+    if (sw > 0 && sh > 0) xhsLand = sw > sh;
+    try {
+      var d = info.deviceOrientation || info.orientation || '';
+      if (/landscape/i.test(String(d))) xhsLand = true;
+      if (/portrait/i.test(String(d))) xhsLand = false;
+    } catch (e) {}
+    sync();
+  }
 
   function pollXhs() {
     try {
       var mt = window.xhs && window.xhs.miniTool;
-      if (!mt || typeof mt.getWindowInfo !== 'function') return;
-      Promise.resolve(mt.getWindowInfo()).then(function (info) {
-        if (!info) return;
-        var sw = info.screenWidth || 0;
-        var sh = info.screenHeight || 0;
-        xhsLand = !!(sw > 0 && sh > 0 && sw > sh);
-        sync();
-      }).catch(function () {});
+      if (!mt) return;
+      if (typeof mt.getWindowInfo === 'function') {
+        Promise.resolve(mt.getWindowInfo()).then(readXhsInfo).catch(function () {});
+      } else if (typeof mt.getSystemInfo === 'function') {
+        Promise.resolve(mt.getSystemInfo()).then(readXhsInfo).catch(function () {});
+      }
     } catch (e) {}
   }
 
@@ -136,5 +195,5 @@
   setInterval(function () {
     sync();
     pollXhs();
-  }, 800);
+  }, 400);
 })();
