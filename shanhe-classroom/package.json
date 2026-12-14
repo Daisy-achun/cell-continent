@@ -1,0 +1,14 @@
+{
+  "name": "shanhe-classroom",
+  "private": true,
+  "version": "0.1.0",
+  "description": "山河课堂 · 中国河流地貌模拟器（精简版）",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node build.js && node ../tools/serve-shanhe.js",
+    "pack": "node pack.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
+  }
+}
