@@ -23,12 +23,15 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const coarse = matchMedia('(pointer: coarse)').matches;
+/* 小工具锁竖屏时 body.force-land 用 CSS 旋转舞台；宽高与真横屏对调，供渲染 / 触控计算 */
+const VW = () => (document.body.classList.contains('force-land') ? Math.max(innerWidth, innerHeight) : VW());
+const VH = () => (document.body.classList.contains('force-land') ? Math.min(innerWidth, innerHeight) : VH());
 
 // ---------------------------------------------------------------- renderer
 const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
 renderer.setPixelRatio(Quality.dpr());
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(VW(), VH());
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = T.exposure;
 const scene = new THREE.Scene();
@@ -37,7 +40,7 @@ scene.background = BG;
 const pm = new THREE.PMREMGenerator(renderer);
 scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = T.envI;
-const camera = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 3000);
+const camera = new THREE.PerspectiveCamera(24, VW() / VH(), 0.1, 3000);
 
 // the light (docs/LOOK.md): one warm star as the key, the nebula as a violet fill from the other side, a soft sky/ground wash
 const hemi = new THREE.HemisphereLight('#c9d0ff', '#ff9a72', T.hemiI); scene.add(hemi);
@@ -55,9 +58,9 @@ function shadowFrame(center, half, far) {
 // ---------------------------------------------------------------- the lens: creases get darker (AO), a little macro softness at the edges, grade
 // Every level draws through the same chain so the colours match; a level only switches passes off (quality.js).
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Quality.L.msaa }));
-composer.setPixelRatio(Quality.dpr()); composer.setSize(innerWidth, innerHeight);
+composer.setPixelRatio(Quality.dpr()); composer.setSize(VW(), VH());
 composer.addPass(new RenderPass(scene, camera));
-const gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+const gtao = new GTAOPass(scene, camera, VW(), VH());
 gtao.updateGtaoMaterial({ radius: 2.4, distanceExponent: 1.3, thickness: 1.5, scale: 1.2, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
 gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
 gtao.blendIntensity = 0.9;
@@ -88,7 +91,7 @@ composer.addPass(lens);
 composer.addPass(new OutputPass());
 function applyQuality() {
   const L = Quality.L, d = Quality.dpr();
-  renderer.setPixelRatio(d); composer.setPixelRatio(d); composer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(d); composer.setPixelRatio(d); composer.setSize(VW(), VH());
   for (const rt of [composer.renderTarget1, composer.renderTarget2]) if (rt.samples !== L.msaa) { rt.samples = L.msaa; rt.dispose(); }
   gtao.enabled = L.ao; lens.enabled = L.grade;
   const blur = !!L.blur; if (!!lens.material.defines.BLUR !== blur) { if (blur) lens.material.defines.BLUR = ''; else delete lens.material.defines.BLUR; lens.material.needsUpdate = true; }
@@ -96,7 +99,7 @@ function applyQuality() {
 }
 applyQuality(); Quality.on(applyQuality);
 window.__lens = lens; window.__gtao = gtao;
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); applyQuality(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+addEventListener('resize', () => { renderer.setSize(VW(), VH()); applyQuality(); camera.aspect = VW() / VH(); camera.updateProjectionMatrix(); });
 
 // ---------------------------------------------------------------- save
 const save = { d: new Set(), q: new Set() };
@@ -266,7 +269,7 @@ const down = (k) => keys.has(k);
 
 let drag = null;
 canvas.addEventListener('pointerdown', (e) => {
-  if (coarse && e.pointerType === 'touch' && e.clientX < innerWidth * 0.45 && G.mode === 'play' && !document.body.classList.contains('noui')) { if (!joy.on) joyStart(e, true); return; }   // the left side is the stick: it appears under the thumb
+  if (coarse && e.pointerType === 'touch' && e.clientX < VW() * 0.45 && G.mode === 'play' && !document.body.classList.contains('noui')) { if (!joy.on) joyStart(e, true); return; }   // the left side is the stick: it appears under the thumb
   if (G.mode === 'intro') skipIntro();
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0 };
   canvas.setPointerCapture(e.pointerId);
@@ -293,7 +296,7 @@ if (coarse) {
   const end = (e) => { if (e && e.pointerId !== joy.id) return; joy.on = false; joy.x = joy.y = 0; knob.style.transform = ''; pad.style.left = pad.style.top = pad.style.bottom = ''; };
   joyStart = (e, float) => {
     joy.on = true; joy.id = e.pointerId;
-    if (float) { const r = 66, x = THREE.MathUtils.clamp(e.clientX, r + 6, innerWidth * 0.5), y = THREE.MathUtils.clamp(e.clientY, r + 60, innerHeight - r - 6); pad.style.left = `${x - r}px`; pad.style.top = `${y - r}px`; pad.style.bottom = 'auto'; joy.ox = x; joy.oy = y; }
+    if (float) { const r = 66, x = THREE.MathUtils.clamp(e.clientX, r + 6, VW() * 0.5), y = THREE.MathUtils.clamp(e.clientY, r + 60, VH() - r - 6); pad.style.left = `${x - r}px`; pad.style.top = `${y - r}px`; pad.style.bottom = 'auto'; joy.ox = x; joy.oy = y; }
     else { const r = pad.getBoundingClientRect(); joy.ox = r.left + r.width / 2; joy.oy = r.top + r.height / 2; }
     e.target.setPointerCapture(e.pointerId); moveJoy(e);
   };
@@ -308,7 +311,7 @@ if (coarse) {
 // ---------------------------------------------------------------- picking
 const ray = new THREE.Raycaster();
 function clickPick(x, y) {
-  ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), camera);
+  ray.setFromCamera(new THREE.Vector2(x / VW() * 2 - 1, -(y / VH()) * 2 + 1), camera);
   const hits = ray.intersectObjects(markers.map((m) => m.hit), false);
   if (!hits.length) return;
   const mk = markers.find((m) => m.hit === hits[0].object);
@@ -794,7 +797,7 @@ function flashATP() { const a = $('#atp'); a.classList.remove('flash'); void a.o
 
 // ---------------------------------------------------------------- per-frame UI: prompt, objective, minimap, region
 const _p = V();
-function project(v) { _p.copy(v).project(camera); return { x: (_p.x + 1) / 2 * innerWidth, y: (1 - _p.y) / 2 * innerHeight, behind: _p.z > 1 }; }
+function project(v) { _p.copy(v).project(camera); return { x: (_p.x + 1) / 2 * VW(), y: (1 - _p.y) / 2 * VH(), behind: _p.z > 1 }; }
 function regionName() {
   const p = player.p;
   if (p.y - groundY(p.x, p.z) > 16) return '大陆上空';
@@ -821,12 +824,12 @@ function updateHUD(dt) {
     const cand = markers.filter((m) => m.e.ch === ch.id && !save.d.has(m.e.id));
     let tgt = null, bd = 1e9; for (const m of cand) { const d = m.p.distanceTo(player.p); if (d < bd) { bd = d; tgt = m; } }
     if (tgt && bd > 9) {
-      const s = project(tgt.p); const px = Math.min(340, innerWidth * 0.3), pt = 90, pb = 150;
-      let x = s.x, y = s.y; const off = s.behind || x < px || x > innerWidth - px || y < pt || y > innerHeight - pb;
-      if (s.behind) { x = innerWidth - x; y = innerHeight - pb; }
-      const cx = innerWidth / 2, cy = (pt + innerHeight - pb) / 2, hw = innerWidth / 2 - px, hh = (innerHeight - pb - pt) / 2;
+      const s = project(tgt.p); const px = Math.min(340, VW() * 0.3), pt = 90, pb = 150;
+      let x = s.x, y = s.y; const off = s.behind || x < px || x > VW() - px || y < pt || y > VH() - pb;
+      if (s.behind) { x = VW() - x; y = VH() - pb; }
+      const cx = VW() / 2, cy = (pt + VH() - pb) / 2, hw = VW() / 2 - px, hh = (VH() - pb - pt) / 2;
       if (off) { const dx = x - cx, dy = y - cy, k = Math.min(hw / Math.abs(dx || 1e-3), hh / Math.abs(dy || 1e-3)); x = cx + dx * Math.min(1, k); y = cy + dy * Math.min(1, k); }
-      const ang = Math.atan2(y - innerHeight / 2, x - innerWidth / 2);
+      const ang = Math.atan2(y - VH() / 2, x - VW() / 2);
       obj.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
       obj.querySelector('.arr').style.transform = `rotate(${ang}rad)`;
       obj.classList.toggle('edge', off);

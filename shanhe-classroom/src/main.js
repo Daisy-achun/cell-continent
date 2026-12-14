@@ -149,7 +149,7 @@ const SC=[
 const ZMIN=.14; // closest zoom
 const ICH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V12m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.2a6 6 0 0 1-4.6-2.2L4.3 15.1a1.6 1.6 0 0 1 2.4-2.1L8 14.5"/></svg>';
 const ICR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.5v4.2h-4.2"/></svg>';
-const HM=[['移动',COARSE?'移动：单指拖动平移画面，双指缩放。再点一次这个按钮，改成“旋转”。':'移动：拖动平移画面，滚轮缩放。再点一次这个按钮，改成“旋转”；方向键也能转动视角。'],['旋转',COARSE?'旋转：单指拖动，左右转、上下俯仰。再点一次这个按钮，回到“移动”。':'旋转：拖动画面，左右转、上下俯仰。再点一次这个按钮，回到“移动”。']];
+const HM=[['移动',COARSE?'移动：单指拖动平移画面。再点一次回到“旋转”（单指转视角，双指缩放）。':'移动：拖动平移画面，滚轮缩放。再点一次回到“旋转”。'],['旋转',COARSE?'旋转：单指拖动转视角，双指捏合缩放。再点一次可改成“移动”。':'旋转：拖动转视角，滚轮缩放。再点一次可改成“移动”。']];
 const TOOLS=[['n','查看',''],['w','降雨','在你拖动的地方下雨。按住不放，风暴会越来越猛烈。'],['x','雨滴','点按任意位置，跟随一滴雨水一路流向大海。'],['q','洪水','按住以掀起山洪。按得越久，洪峰越大。'],['d','筑坝','拖动以在山谷中筑起一道松散土墙。看它蓄满水，然后溃决。'],
  ['f','挖掘','拖动以开凿一条水道。水会改走新路。'],['r','隆起','拖动以推起一道岩石山脊，让河流改道。'],['c','剖切','拖动刀刃划过大地。再次点按“剖切”即可合上。']];
 const NV=4; // views offered in the UI; the rest still render for old shared links
@@ -531,7 +531,7 @@ const DROP_FS=HDR+`out vec4 o;void main(){float r=length(gl_PointCoord-.5)*2.;fl
 /* ---------- state ---------- */
 const S={sc:0,step:0,years:0,ev:[],ei:0,ev0:null,e0i:0,tv:.75,seaOv:-1,snowOv:-1,rainOv:-1,seaCur:.035,
  az:.5,el:.5,zoom:.8,caz:.5,cel:.5,czoom:.8,cut:0,cutAmt:0,cutAxis:1,cutSign:1,cutPos:.55,cutCur:.55,view:0,viewAmt:0,viewShown:0,
- tool:'n',pan:[0,0],tgc:[0,.1,0],flash:[.5,.5,0],touched:false,ride:false,replay:0,rps:16,idle:0,ghost:null,ring:[.5,.5,0],ringA:0,acc:0,tier:1,maxTier:3,sps:240,lastHint:0,storms:[],panel:0,vol:0,lavaT:-1e9,rateI:3,paused:false,etk:0,tk:0,tacc:0,mf:.25,spf:8,rt:0,apStep:-9,undo:null,rw:null};
+ tool:'n',hm:1,pan:[0,0],tgc:[0,.1,0],flash:[.5,.5,0],touched:false,ride:false,replay:0,rps:16,idle:0,ghost:null,ring:[.5,.5,0],ringA:0,acc:0,tier:1,maxTier:3,sps:240,lastHint:0,storms:[],panel:0,vol:0,lavaT:-1e9,rateI:3,paused:false,etk:0,tk:0,tacc:0,mf:.25,spf:8,rt:0,apStep:-9,undo:null,rw:null};
 // time controls: label, steps per second (x240), erosion per step (x today's v2 default). 1x is a quarter of the v2 pace; past 2x the extra speed comes from more erosion per step
 const RATES=[.1,.25,.5,1,2,4,8,16,32,64],SMUL=[.1,.25,.5,1,2,2,2,2,2,2],MF=[.25,.25,.25,.25,.25,.5,1,2,4,8];
 const T=()=>S.step+S.etk;
@@ -1096,7 +1096,7 @@ function toolDown(h){lastHit=h;lastSent=h;U[S.tool]=1;gdDown(h);if(S.tool==='x')
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ptr.set(e.pointerId,[e.clientX,e.clientY]);const first=!S.touched;touch();$('linkbox').hidden=true;if(S.ride){endRide();pmode='orbit';return}
   if(S.replay){if(ptr.size>1){pmode='two';const p=[...ptr.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}else pmode=S.tool==='n'&&(e.button===2||e.shiftKey)===!!S.hm?'pan':'orbit';return}
-  if(ptr.size===1){if(S.tool==='n'){pmode=(e.button===2||e.shiftKey)===!!S.hm?'pan':'orbit';return}const h=(e.button===2||e.shiftKey)?null:pick(e.clientX,e.clientY);if(h){pmode='tool';toolDown(h);if(first&&S.tool==='w')say(COARSE?'下雨了。用两根手指可以旋转、缩放大地。':'下雨了。拖动暗处，或按住右键拖动，即可旋转大地。',5)}else pmode='orbit'}
+  if(ptr.size===1){if(S.tool==='n'){pmode=(e.button===2||e.shiftKey)===!!S.hm?'pan':'orbit';return}const h=(e.button===2||e.shiftKey)?null:pick(e.clientX,e.clientY);if(h){pmode='tool';toolDown(h);if(first&&S.tool==='w')say(COARSE?'下雨了。单指拖动可旋转大地，双指捏合缩放。':'下雨了。拖动暗处，或按住右键拖动，即可旋转大地。',5)}else pmode='orbit'}
   else{if(pmode==='tool'&&BR[S.tool]){pushEv('e',0,0);applyLast()}pmode='two';const p=[...ptr.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}});
 let pinch=0;
 cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);
@@ -1105,7 +1105,7 @@ cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);
   if(pmode==='tool'){const h=pick(e.clientX,e.clientY);if(h){lastHit=h;if(S.tool==='c')cutDrag(h)}}
   else if(pmode==='pan')panBy(dx,dy);
   else if(pmode==='orbit'){S.az-=dx*.006;S.el=clamp(S.el+dy*.005,.12,1.45)}
-  else if(pmode==='two'&&ptr.size>=2){const p=[...ptr.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(pinch>0)S.zoom=clamp(S.zoom*pinch/d,ZMIN,2);pinch=d;S.az-=dx*.003;S.el=clamp(S.el+dy*.0025,.12,1.45)}});
+  else if(pmode==='two'&&ptr.size>=2){const p=[...ptr.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(pinch>0)S.zoom=clamp(S.zoom*pinch/d,ZMIN,2);pinch=d}});
 const pup=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
   if(pmode==='tool'&&BR[S.tool]){pushEv('e',0,0);applyLast()}
   if(ptr.size===0)pmode=null;else if(pmode==='two')pmode=S.tool==='n'&&!S.hm?'pan':'orbit'};
@@ -1132,7 +1132,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden||lost||!G.A)
     if(S.ghost){const g=S.ghost;g.t+=dt;const k=g.t/3.6,u=g.k?lerp(.72,.3,k):lerp(.25,.7,k),v=g.k?lerp(.25,.6,k):lerp(.55,.3,k)+.06*Math.sin(k*6);
       if(k>=1){S.ev.push([S.step,'e',0,0]);S.ghost=null}else if(T()-toolStep>=8){S.ev.push([S.step,'w',Math.round(u*1295)/1295,Math.round(v*1295)/1295]);toolStep=T();S.ring=[u,v,.06]}
       S.ringA=lerp(S.ringA,g.t<3.4?1:0,.15)}
-    if(S.idle>5&&S.lastHint<1){S.lastHint=1;say(COARSE?'单指拖动可以移动画面，双指缩放。想换个角度看，点左下角的“移动”切换成“旋转”。':'拖动可以移动画面，滚轮缩放。想换个角度看，点左下角的“移动”切换成“旋转”，或按方向键。',8)}
+    if(S.idle>5&&S.lastHint<1){S.lastHint=1;say(COARSE?'单指拖动可以旋转视角，双指捏合缩放。想平移画面，点工具栏的“旋转”切换成“移动”。':'拖动可以旋转视角，滚轮缩放。想平移画面，点工具栏切换成“移动”，或按方向键。',8)}
     if(S.idle>24&&S.lastHint<2){S.lastHint=2;say('照着下方发亮的提示一步步来，也可以随意探索。',7)}
     if(!RM)S.az+=dt*.04}
   // steps
@@ -1182,13 +1182,15 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden||lost||!G.A)
   if(fcount%6===0||S.rw)uiClock();
 }
 
-function fail(msg){$('fail').hidden=false;$('ui').hidden=true;cv.hidden=true;if(msg)$('failmsg').textContent=msg}
+function hideBoot(){const b=$('boot');if(b)b.hidden=true}
+function fail(msg){hideBoot();$('fail').hidden=false;$('ui').hidden=true;cv.hidden=true;if(msg)$('failmsg').textContent=msg}
 function boot(){
   let ok=false;try{ok=initGL()}catch(e){console.error(e);return fail('本作品无法在此显卡上启动着色器，因此这里无法如实呈现任何内容。')}
   if(!ok)return fail();
   if(soft){N=256;S.tier=0}else if(COARSE||Math.min(screen.width,screen.height)<700)N=384;
   try{buildGrid();const h=location.hash.slice(1);if(!(h&&restore(h))){loadScenario(0)}
     bake(liveSet());readPick();uiTP();uiClock()}catch(e){console.error(e);return fail('本作品在构建网格时耗尽了显存。')}
+  hideBoot();
   requestAnimationFrame(frame)}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});
 cv.addEventListener('webglcontextrestored',()=>{try{S.undo=null;$('tUndo').hidden=true;const ev=S.ev,st=S.step;scn=null;CK.list=[];CK.sel=-1;G.A=null;if(initGL()){buildGrid();loadScenario(S.sc,true);S.ev=ev;S.replay=st;lost=false}}catch(e){console.error(e)}});

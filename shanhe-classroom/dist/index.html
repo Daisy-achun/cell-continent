@@ -207,8 +207,20 @@ body.preview #cap,
 body.preview #guide,
 body.preview #split,
 body.preview #dropR,
-body.preview #linkbox{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.preview #linkbox,
+body.preview #boot{display:none!important;visibility:hidden!important;pointer-events:none!important}
 body.preview #gl{z-index:1}
+
+/* 启动加载：地形解压 + WebGL 建网前给用户可见反馈 */
+#boot{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(ellipse at 50% 38%,#1a222c 0%,#0a0c10 62%,#07090c 100%);color:#ece6d8;pointer-events:none}
+#boot .sf{font-size:28px;font-weight:400;letter-spacing:.04em;color:#f3ecdc}
+#boot p{margin:0;font-size:14px;color:#a9a497;letter-spacing:.08em}
+#boot .spin{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(236,230,216,.18);border-top-color:#e9c98a;
+  animation:bootspin .9s linear infinite}
+@keyframes bootspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#boot .spin{animation:none;border-top-color:rgba(236,230,216,.5)}}
+#boot[hidden]{display:none!important}
 
 /* 16:9 小窗：压缩说明条，不改地形渲染 */
 @media (max-height:460px){
@@ -226,6 +238,7 @@ body.preview #gl{z-index:1}
 <body>
 <div id="app">
 <canvas id="gl"></canvas><canvas id="xf" hidden></canvas>
+<div id="boot" role="status" aria-live="polite"><div class="sf">山河课堂</div><div class="spin" aria-hidden="true"></div><p>正在铺开这片大地…</p></div>
 <div id="ui">
   <div class="grp" id="pPlaces"></div>
   <div id="hd"><h1 class="sf" id="scName"></h1><div id="scSub"></div><p id="real"></p></div>

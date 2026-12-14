@@ -1,22 +1,35 @@
-/* Portrait rotate hint — external .js (小红书小工具禁止内联脚本).
-   保留「请把手机横过来」：竖屏提示横屏操作；横过来后自动收起；仍可选「仍然竖屏玩」。 */
+/* 横屏提示 + 小工具锁竖屏时的「假横屏」布局。
+   小红书小工具常锁住网页宽高：手机横了，innerWidth 仍是竖的，所以单靠 CSS orientation 没反应。
+   这里用 screen / orientation / getWindowInfo 识别真实朝向；若窗口仍竖，则旋转 #stage 并重映射触点。 */
 (function () {
   var el = document.getElementById('rotate');
   var btn = document.getElementById('rotOk');
-  if (!el || !btn) return;
+  var stage = document.getElementById('stage');
+  if (!el || !btn || !stage) return;
 
   var allowPortrait = false;
+  var forced = false;
 
-  function isLandscape() {
-    // 用实际视口宽高，比单纯 orientation 媒体查询更稳（部分 WebView 转屏后更准）
+  function viewportLandscape() {
     var w = window.innerWidth || 0;
     var h = window.innerHeight || 0;
-    if (w > 0 && h > 0) return w > h;
+    return w > 0 && h > 0 && w > h;
+  }
+
+  function deviceLandscape() {
+    if (viewportLandscape()) return true;
     try {
-      return window.matchMedia('(orientation: landscape)').matches;
-    } catch (e) {
-      return false;
-    }
+      var t = screen.orientation && screen.orientation.type;
+      if (t && String(t).indexOf('landscape') === 0) return true;
+    } catch (e) {}
+    try {
+      var o = window.orientation;
+      if (o === 90 || o === -90) return true;
+    } catch (e) {}
+    try {
+      if (screen.width && screen.height && screen.width > screen.height) return true;
+    } catch (e) {}
+    return false;
   }
 
   function isCoarsePointer() {
@@ -27,19 +40,76 @@
     }
   }
 
+  function setForced(on) {
+    if (forced === on) return;
+    forced = on;
+    document.body.classList.toggle('force-land', on);
+    // 通知游戏按交换后的宽高重设画布
+    try {
+      window.dispatchEvent(new Event('resize'));
+    } catch (e) {}
+  }
+
   function sync() {
-    // 横屏：收起提示，支持横屏操作
-    // 竖屏触屏：未选「仍然竖屏玩」时显示提示
-    if (isLandscape() || allowPortrait || !isCoarsePointer()) {
+    var coarse = isCoarsePointer();
+    var vpLand = viewportLandscape();
+    var devLand = deviceLandscape();
+
+    if (allowPortrait || !coarse) {
       el.classList.add('off');
-    } else {
-      el.classList.remove('off');
+      setForced(false);
+      return;
     }
+
+    if (vpLand) {
+      // 真实横屏视口：正常玩
+      el.classList.add('off');
+      setForced(false);
+      return;
+    }
+
+    if (devLand) {
+      // 手机已横，但网页窗口仍竖（小工具常见）→ 收起提示，启用旋转布局
+      el.classList.add('off');
+      setForced(true);
+      return;
+    }
+
+    // 竖着拿手机：显示提示
+    el.classList.remove('off');
+    setForced(false);
   }
 
   btn.addEventListener('click', function () {
     allowPortrait = true;
     el.classList.add('off');
+    setForced(false);
+  });
+
+  // 把竖屏窗口上的触点，映射到旋转后的逻辑横屏坐标（供游戏摇杆 / 拖视使用）
+  function remapEvent(e) {
+    if (!forced) return;
+    var W = window.innerWidth || 0;
+    var H = window.innerHeight || 0;
+    if (W < 1 || H < 1) return;
+    // stage: width=100vh(=H), height=100vw(=W), rotate(90deg) translateY(-100%), origin top left
+    // 屏幕 (sx,sy) → 逻辑 (sy, W - sx)
+    var sx = e.clientX;
+    var sy = e.clientY;
+    var lx = sy;
+    var ly = W - sx;
+    try {
+      Object.defineProperty(e, 'clientX', { configurable: true, get: function () { return lx; } });
+      Object.defineProperty(e, 'clientY', { configurable: true, get: function () { return ly; } });
+      Object.defineProperty(e, 'pageX', { configurable: true, get: function () { return lx; } });
+      Object.defineProperty(e, 'pageY', { configurable: true, get: function () { return ly; } });
+      Object.defineProperty(e, 'x', { configurable: true, get: function () { return lx; } });
+      Object.defineProperty(e, 'y', { configurable: true, get: function () { return ly; } });
+    } catch (err) {}
+  }
+
+  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click'].forEach(function (type) {
+    document.addEventListener(type, remapEvent, true);
   });
 
   window.addEventListener('resize', sync, { passive: true });
@@ -47,13 +117,33 @@
     setTimeout(sync, 50);
     setTimeout(sync, 300);
   });
-  if (screen.orientation && screen.orientation.addEventListener) {
+  try {
+    if (screen.orientation && screen.orientation.addEventListener) {
+      screen.orientation.addEventListener('change', function () { setTimeout(sync, 50); });
+    }
+  } catch (e) {}
+
+  // 小红书：用屏幕尺寸 vs 窗口尺寸再确认一次朝向
+  function pollXhs() {
     try {
-      screen.orientation.addEventListener('change', function () {
-        setTimeout(sync, 50);
-      });
+      var mt = window.xhs && window.xhs.miniTool;
+      if (!mt || typeof mt.getWindowInfo !== 'function') return;
+      Promise.resolve(mt.getWindowInfo()).then(function (info) {
+        if (!info) return;
+        var sw = info.screenWidth || 0;
+        var sh = info.screenHeight || 0;
+        if (sw > sh && !viewportLandscape() && isCoarsePointer() && !allowPortrait) {
+          el.classList.add('off');
+          setForced(true);
+        }
+      }).catch(function () {});
     } catch (e) {}
   }
 
   sync();
+  pollXhs();
+  setInterval(function () {
+    sync();
+    pollXhs();
+  }, 800);
 })();
