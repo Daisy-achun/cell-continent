@@ -406,8 +406,8 @@ html,body{background:#0b0a1f}
 </div>
 <div id="rotate" role="dialog" aria-modal="true" aria-label="请把手机横过来">
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="4"/><path d="M29 50h6"/></svg>
-  <div>请把手机横过来</div>
-  <div class="sub">横过来后会自动进入横屏</div>
+  <div data-rot-main style="cursor:pointer;touch-action:manipulation">请把手机横过来</div>
+  <div class="sub">横过来后会自动进入；若已横过来可点上面这行字继续</div>
   <button type="button" class="rot-text" id="rotOk">仍然竖屏玩</button>
 </div>
 <script src="./rotate.js"></script>
