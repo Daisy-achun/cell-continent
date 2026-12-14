@@ -784,8 +784,8 @@ function auLevels(){let z=0;const u=S.stormU;if(u)for(let i=0;i<6;i++)z=Math.max
 
 /* ---------- camera / picking ---------- */
 const cam={eye:[0,0,0],f:[0,0,0],r:[0,0,0],u:[0,0,0],th:0,asp:1,ty:0,vp:new Float32Array(16),dist:4};
-function camUpdate(w,h,pane){const port=h>w*1.15,fov=(port?44:32)*Math.PI/180,th=Math.tan(fov/2),asp=w/h;
-  const fx=Math.atan(th*asp),fit=1.32/Math.sin(Math.min(fov/2,fx)),dist=fit*S.czoom*(port?1.02:1);cam.dist=dist;
+function camUpdate(w,h,pane){const port=h>w*1.15,fov=(port?44:38)*Math.PI/180,th=Math.tan(fov/2),asp=w/h;
+  const fx=Math.atan(th*asp),fit=1.32/Math.sin(Math.min(fov/2,fx)),dist=fit*S.czoom*(port?1.02:.74);cam.dist=dist;
   const ce=Math.cos(S.cel),se=Math.sin(S.cel),tg=S.tgc;
   const e=cam.eye=[tg[0]+dist*ce*Math.sin(S.caz),tg[1]+dist*se,tg[2]+dist*ce*Math.cos(S.caz)];
   if(G.hgt){const eu=(e[0]+1)/2,ev=(e[2]+1)/2;if(eu>0&&eu<1&&ev>0&&ev<1){const gy=hAt(eu,ev)*2/N*VE+.035;if(e[1]<gy)e[1]=gy}}
