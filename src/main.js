@@ -24,8 +24,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const coarse = matchMedia('(pointer: coarse)').matches;
 /* 小工具锁竖屏时 body.force-land 用 CSS 旋转舞台；宽高与真横屏对调，供渲染 / 触控计算 */
-const VW = () => (document.body.classList.contains('force-land') ? Math.max(innerWidth, innerHeight) : VW());
-const VH = () => (document.body.classList.contains('force-land') ? Math.min(innerWidth, innerHeight) : VH());
+const VW = () => (document.body.classList.contains('force-land') ? Math.max(innerWidth, innerHeight) : innerWidth);
+const VH = () => (document.body.classList.contains('force-land') ? Math.min(innerWidth, innerHeight) : innerHeight);
 
 // ---------------------------------------------------------------- renderer
 const canvas = $('#c');
@@ -297,7 +297,16 @@ if (coarse) {
   joyStart = (e, float) => {
     joy.on = true; joy.id = e.pointerId;
     if (float) { const r = 66, x = THREE.MathUtils.clamp(e.clientX, r + 6, VW() * 0.5), y = THREE.MathUtils.clamp(e.clientY, r + 60, VH() - r - 6); pad.style.left = `${x - r}px`; pad.style.top = `${y - r}px`; pad.style.bottom = 'auto'; joy.ox = x; joy.oy = y; }
-    else { const r = pad.getBoundingClientRect(); joy.ox = r.left + r.width / 2; joy.oy = r.top + r.height / 2; }
+    else {
+      const r = pad.getBoundingClientRect();
+      // force-land 下事件已映射到逻辑坐标，getBoundingClientRect 仍是屏幕坐标，需同样换算
+      if (document.body.classList.contains('force-land')) {
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2, W = innerWidth;
+        joy.ox = cy; joy.oy = W - cx;
+      } else {
+        joy.ox = r.left + r.width / 2; joy.oy = r.top + r.height / 2;
+      }
+    }
     e.target.setPointerCapture(e.pointerId); moveJoy(e);
   };
   pad.addEventListener('pointerdown', (e) => joyStart(e, false));

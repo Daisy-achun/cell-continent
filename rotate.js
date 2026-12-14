@@ -4,11 +4,14 @@
 (function () {
   var el = document.getElementById('rotate');
   var btn = document.getElementById('rotOk');
+  var forceBtn = document.getElementById('rotForce');
   var stage = document.getElementById('stage');
   if (!el || !btn || !stage) return;
 
   var allowPortrait = false;
+  var forceManual = false;
   var forced = false;
+  var xhsLand = false;
 
   function viewportLandscape() {
     var w = window.innerWidth || 0;
@@ -18,6 +21,7 @@
 
   function deviceLandscape() {
     if (viewportLandscape()) return true;
+    if (xhsLand) return true;
     try {
       var t = screen.orientation && screen.orientation.type;
       if (t && String(t).indexOf('landscape') === 0) return true;
@@ -27,6 +31,7 @@
       if (o === 90 || o === -90) return true;
     } catch (e) {}
     try {
+      // 弱信号：部分机型 screen 宽高不会随旋转变，仅作兜底
       if (screen.width && screen.height && screen.width > screen.height) return true;
     } catch (e) {}
     return false;
@@ -64,12 +69,13 @@
     if (vpLand) {
       // 真实横屏视口：正常玩
       el.classList.add('off');
+      forceManual = false;
       setForced(false);
       return;
     }
 
-    if (devLand) {
-      // 手机已横，但网页窗口仍竖（小工具常见）→ 收起提示，启用旋转布局
+    if (forceManual || devLand) {
+      // 手机已横，或用户点了「横屏布局继续」，但网页窗口仍竖 → 假横屏
       el.classList.add('off');
       setForced(true);
       return;
@@ -82,9 +88,19 @@
 
   btn.addEventListener('click', function () {
     allowPortrait = true;
+    forceManual = false;
     el.classList.add('off');
     setForced(false);
   });
+
+  if (forceBtn) {
+    forceBtn.addEventListener('click', function () {
+      allowPortrait = false;
+      forceManual = true;
+      el.classList.add('off');
+      setForced(true);
+    });
+  }
 
   // 把竖屏窗口上的触点，映射到旋转后的逻辑横屏坐标（供游戏摇杆 / 拖视使用）
   function remapEvent(e) {
@@ -123,7 +139,7 @@
     }
   } catch (e) {}
 
-  // 小红书：用屏幕尺寸 vs 窗口尺寸再确认一次朝向
+  // 小红书：用屏幕尺寸 vs 窗口尺寸再确认一次朝向（可开可关）
   function pollXhs() {
     try {
       var mt = window.xhs && window.xhs.miniTool;
@@ -132,10 +148,8 @@
         if (!info) return;
         var sw = info.screenWidth || 0;
         var sh = info.screenHeight || 0;
-        if (sw > sh && !viewportLandscape() && isCoarsePointer() && !allowPortrait) {
-          el.classList.add('off');
-          setForced(true);
-        }
+        xhsLand = !!(sw > 0 && sh > 0 && sw > sh);
+        sync();
       }).catch(function () {});
     } catch (e) {}
   }

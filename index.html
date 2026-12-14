@@ -253,10 +253,13 @@ body.touch .tbtns{right:max(16px,env(safe-area-inset-right));bottom:max(20px,env
   body.touch #region{top:max(12px,env(safe-area-inset-top))}
   body.touch .bl{top:auto;bottom:max(170px,calc(env(safe-area-inset-bottom) + 170px))}
 }
-/* 小工具锁竖屏时的「假横屏」：旋转舞台，布局跟真横屏一致 */
+/* 小工具锁竖屏时的「假横屏」：旋转舞台；vw/vh 仍按锁竖视口，逻辑宽=100vh、逻辑高=100vw */
 body.force-land.touch #toast{bottom:14px;max-width:calc(100vh - 400px)}
 body.force-land.touch #region{top:max(12px,env(safe-area-inset-top))}
 body.force-land.touch .bl{top:auto;bottom:max(170px,calc(env(safe-area-inset-bottom) + 170px))}
+body.force-land.touch #quest{max-width:calc(100vh - 180px)}
+body.force-land.touch #joy{left:max(20px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom))}
+body.force-land.touch .tbtns{right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}
 #stage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 body.force-land #stage{
   width:100vh;height:100vw;
@@ -293,7 +296,9 @@ html,body{background:#0b0a1f}
 #rotate{position:fixed;inset:0;z-index:80;background:#03060c;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-size:13px;letter-spacing:.4em;color:rgba(238,244,255,.62);text-align:center;line-height:2;-webkit-tap-highlight-color:transparent}
 #rotate svg{width:64px;height:64px;color:#eef4ff;stroke-width:1.6;animation:rotphone 2.4s ease-in-out infinite}
 @keyframes rotphone{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
-#rotate button{margin-top:8px;background:rgba(238,244,255,.12);border:1px solid rgba(238,244,255,.35);border-radius:999px;padding:12px 22px;font-size:13px;color:rgba(238,244,255,.88);letter-spacing:.2em;touch-action:manipulation}
+#rotate .acts{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px}
+#rotate button{background:rgba(238,244,255,.12);border:1px solid rgba(238,244,255,.35);border-radius:999px;padding:12px 22px;font-size:13px;color:rgba(238,244,255,.88);letter-spacing:.2em;touch-action:manipulation}
+#rotate button.primary{background:rgba(238,244,255,.22);border-color:rgba(238,244,255,.55)}
 /* 竖屏触屏显示横屏提示；真横屏 / 假横屏 / 「仍然竖屏玩」后隐藏。由 rotate.js 控制 .off */
 @media (orientation:portrait) and (pointer:coarse){#rotate:not(.off){display:flex}}
 #rotate.off{display:none!important}
@@ -386,8 +391,11 @@ html,body{background:#0b0a1f}
 <div id="rotate" role="dialog" aria-modal="true" aria-label="请把手机横过来">
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="4"/><path d="M29 50h6"/></svg>
   <div>请把手机横过来</div>
-  <div class="sub">若已经横过来仍停在这页，多半是小红书窗口锁了竖屏，点下方也可继续</div>
-  <button type="button" id="rotOk">仍然竖屏玩</button>
+  <div class="sub">若已经横过来仍停在这页，多半是小红书窗口锁了竖屏：可点「横屏布局继续」，或继续竖着玩</div>
+  <div class="acts">
+    <button type="button" class="primary" id="rotForce">横屏布局继续</button>
+    <button type="button" id="rotOk">仍然竖屏玩</button>
+  </div>
 </div>
 <script src="./rotate.js"></script>
 <script src="./game.js"></script>
