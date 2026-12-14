@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="山河课堂是一个竖屏的中国河流地貌互动模拟器，适合在手机上学习地理。五个场景（壶口瀑布、长江三峡瞿塘峡、黄土高原董志塬、黄河三角洲、都江堰）的地形来自真实高程数据，可以在上面降雨、放洪水、筑坝、挖掘，实时观察流水侵蚀与泥沙堆积。每个场景配有操作提示、随操作出现的讲解和地质演化年表。深色三维地形沙盘风格，类似地理沙盒、侵蚀模拟、地貌演化教学工具。">
+<meta name="format-detection" content="telephone=no">
+<title>山河课堂 · 中国河流地貌模拟器</title>
+<style>
+html,body{height:100%}
+body{margin:0;background:#07090c;color:#ece6d8;color-scheme:dark;overflow:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#07090c}
+#ui{position:absolute;inset:0;pointer-events:none}
+.sf{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Songti SC","Noto Serif SC","Noto Serif CJK SC",STSong,serif}
+#hd,#dock,#clock,#leg{transition:opacity .8s}
+#clock{display:flex;flex-direction:column;align-items:flex-end}
+#tp{display:flex;align-items:center;gap:2px;margin-top:14px;padding:5px;background:rgba(20,23,28,.92);border:1px solid rgba(236,230,216,.3);box-shadow:0 6px 24px rgba(0,0,0,.45);border-radius:999px;pointer-events:auto;transition:opacity .6s}
+#tp button{width:44px;height:40px;padding:0;display:grid;place-items:center;color:#ece6d8;position:relative;border-radius:999px}
+#tp svg{width:18px;height:18px;fill:currentColor;display:block}
+#tp #tPlay{width:58px;background:#e9dfc6;color:#17150f}#tp #tPlay svg{width:20px;height:20px}
+#tp #tReset{width:auto;display:flex;align-items:center;gap:7px;padding:0 14px 0 12px;font-size:14.5px}
+#tp #tRate{width:auto;min-width:58px;padding:0 6px;font-size:17px;font-weight:600;color:#f3ecdc;font-variant-numeric:tabular-nums}
+#tp button:disabled{opacity:.35}
+@media(hover:hover){#tp button:not(#tPlay):hover{color:#fff;background:rgba(236,230,216,.1)}#tp #tPlay:hover{background:#f6eed8}
+ #tp button[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);white-space:pre;font-size:12px;line-height:1;color:#ece6d8;background:rgba(10,12,15,.94);border:1px solid rgba(236,230,216,.16);padding:6px 8px;border-radius:6px;pointer-events:none;z-index:3}
+ #tp #tPlay:hover::after{left:auto;right:0;transform:none}}
+#tp{order:1}
+#tnote{order:2;font-size:13.5px;color:#bdb7a8;margin-top:7px;font-variant-numeric:tabular-nums;min-height:16px;display:flex;align-items:center;gap:8px;pointer-events:auto}
+#tnote b{font-weight:500;color:#e9c98a}
+#tnote,#unit{text-shadow:0 1px 8px rgba(7,9,12,.75)}
+#tUndo{padding:3px 10px;font-size:12.5px;color:#17150f;background:#e9c98a}
+body.paused #yrs{color:#e9dfc6}
+body.riding #tp,body.riding #tnote{opacity:0;pointer-events:none}
+#xf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+body.riding #hd,body.riding #dock,body.riding #leg{opacity:0;pointer-events:none}
+body.riding #bar{visibility:hidden}
+#hd{position:absolute;left:max(22px,env(safe-area-inset-left,0px));top:calc(18px + env(safe-area-inset-top,0px));max-width:min(340px,54cqw)}
+#hd h1{margin:0;font-weight:400;font-size:30px;letter-spacing:.01em;color:#f3ecdc}
+#hd p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:#b3ad9f;transition:opacity .9s,max-height .9s;max-height:80px;overflow:hidden}
+body.touched #hd p{opacity:0;max-height:0}
+#clock{position:absolute;right:max(22px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));text-align:right}
+#yrs{font-size:40px;line-height:1;color:#f6efdf;font-variant-numeric:tabular-nums lining-nums}
+#unit{font-size:15px;color:#cfc8b6;margin-top:3px}
+button{font:inherit;color:#cfc9ba;background:transparent;border:0;border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer;white-space:nowrap}
+button:focus-visible{outline:2px solid #e9c98a;outline-offset:1px}
+#dock{position:absolute;left:0;right:0;bottom:0;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;align-items:center;gap:8px}
+#tray,#bar{pointer-events:auto;max-width:100%}
+#bar{display:flex;align-items:center;gap:10px}
+.grp{display:flex;gap:2px;background:rgba(14,16,19,.78);border:1px solid rgba(236,230,216,.13);border-radius:999px;padding:3px;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}
+.grp::-webkit-scrollbar{display:none}
+.grp button[aria-pressed=true]{background:#e9dfc6;color:#17150f}
+#tabs button{font-size:13px;color:#9a968a;padding:7px 12px}
+#tabs button[aria-pressed=true]{background:rgba(236,230,216,.14);color:#f3ecdc}
+@media(hover:hover){.grp button:not([aria-pressed=true]):hover{color:#fff}}
+input[type=range]{-webkit-appearance:none;appearance:none;width:112px;height:28px;background:transparent;margin:0;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:#5b594f;border-radius:2px}
+input[type=range]::-moz-range-track{height:2px;background:#5b594f;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#efe6d0;border:0;margin-top:-7px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#efe6d0;border:0}
+#pTime{display:flex;align-items:center;gap:10px;background:rgba(14,16,19,.78);border:1px solid rgba(236,230,216,.13);border-radius:14px;padding:6px 8px}
+#leg{position:absolute;left:max(22px,env(safe-area-inset-left,0px));bottom:calc(118px + env(safe-area-inset-bottom,0px));font-size:13px;color:#b3ad9f;display:flex;flex-wrap:wrap;gap:4px 16px;max-width:min(520px,80cqw)}
+#leg span{display:flex;align-items:center;gap:7px}#leg i{display:block;width:22px;height:8px;border-radius:2px}
+#cap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(128px + env(safe-area-inset-bottom,0px));width:min(86cqw,660px);text-align:center;font-size:21px;line-height:1.3;color:#f3ecdc;
+  text-shadow:0 1px 14px #000,0 0 3px #000;opacity:0;transition:opacity .7s;pointer-events:none}
+body.riding #cap{bottom:calc(52px + env(safe-area-inset-bottom,0px));font-size:25px}
+#cap.on{opacity:1}
+#dropR{position:absolute;left:50%;transform:translateX(-50%);top:calc(22px + env(safe-area-inset-top,0px));font-size:14.5px;color:#f3ecdc;background:rgba(10,14,20,.72);border:1px solid rgba(150,200,255,.3);padding:6px 14px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#split{position:absolute;inset:0;pointer-events:none}
+#split::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(236,230,216,.35)}
+#split span{position:absolute;top:calc(92px + env(safe-area-inset-top,0px));font-size:15px;color:#f3ecdc;text-shadow:0 1px 8px #000;background:rgba(7,9,12,.5);padding:3px 10px;border-radius:999px}
+#thenL{right:calc(50% + 12px)}#nowL{left:calc(50% + 12px)}
+#split.port::before{left:0;right:0;top:50%;bottom:auto;width:auto;height:1px}
+#split.port span{top:auto;left:max(16px,env(safe-area-inset-left,0px));right:auto}
+#split.port #thenL{bottom:calc(50% + 10px)}#split.port #nowL{top:calc(50% + 10px)}
+
+
+#linkbox{position:absolute;pointer-events:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100cqw - 36px));box-sizing:border-box;background:rgba(13,15,18,.96);border:1px solid rgba(236,230,216,.16);border-radius:10px;padding:14px;font-size:13px;color:#bdb7a8}
+#linkbox input{width:100%;box-sizing:border-box;margin-top:8px;background:#07090c;color:#ece6d8;border:1px solid #4a473f;border-radius:6px;padding:9px;font:13px system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+#fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:16px;line-height:1.5;color:#cfc9ba;
+  background:repeating-linear-gradient(176deg,#3a2620 0 22px,#6a3a28 22px 37px,#8c6a48 37px 60px,#4c4640 60px 71px,#a08a68 71px 96px)}
+#fail div{background:rgba(8,9,12,.86);padding:22px 26px;border-radius:10px;max-width:420px}
+[hidden]{display:none!important}
+@media all{
+  #hd{left:max(16px,env(safe-area-inset-left,0px));max-width:52cqw}
+  #hd h1{font-size:23px}#hd p{font-size:12.5px;margin-top:4px}
+  #clock{right:max(16px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px))}
+  #tp{order:-1;margin:0 0 8px}#tp{gap:0;padding:4px}#tp button{width:34px;height:38px}#tp #tPlay{width:44px}#tp #tRate{min-width:42px;padding:0 1px;font-size:15.5px}#tp #tReset{padding:0;width:34px;display:grid}#tp #tReset span{display:none}
+  #tnote{font-size:12px;margin-top:4px;max-width:46cqw;flex-wrap:wrap;justify-content:flex-end;text-align:right;gap:2px 8px}#hd p{margin-top:16px}
+  #yrs{font-size:27px}#unit{font-size:13px}
+  #dock{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));align-items:stretch}
+  #bar{justify-content:space-between;gap:6px}
+  #tabs button{padding:8px 8px;font-size:13px}
+  .grp{touch-action:pan-x}
+  .grp button{padding:9px 12px}
+  input[type=range]{width:96px}
+  #leg{left:max(16px,env(safe-area-inset-left,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px));font-size:12px}
+  #cap{bottom:calc(142px + env(safe-area-inset-bottom,0px));font-size:17.5px}
+  body.riding #cap{font-size:20px}
+  
+  #split span{font-size:13px}
+  #dropR{top:calc(176px + env(safe-area-inset-top,0px));font-size:13px}
+}
+
+/* ---- portrait classroom edition ---- */
+body{background:#020304}
+#app{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,max(360px,calc(100dvh*.5625)));overflow:hidden;background:#07090c;container-type:size}
+#pPlaces{position:absolute;pointer-events:auto;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));transition:opacity .8s;touch-action:pan-x}
+#pPlaces button{padding:8px 12px;font-size:13.5px;flex:0 0 auto}
+#hd{top:calc(58px + env(safe-area-inset-top,0px))}
+#clock{top:calc(56px + env(safe-area-inset-top,0px))}
+#hd h1{font-size:23px;white-space:nowrap}
+#scSub{font-size:12.5px;color:#cfc8b6;margin-top:3px;text-shadow:0 1px 8px rgba(7,9,12,.75);white-space:nowrap}
+#hd{max-width:50cqw}#hd p{margin-top:8px}#tnote{max-width:40cqw}
+#lesson{pointer-events:auto;display:flex;align-items:stretch;gap:6px;background:rgba(20,23,28,.93);border:1px solid rgba(233,201,138,.38);border-radius:14px;padding:5px;transition:border-color .4s,background .4s}
+#lesson.ok{border-color:rgba(236,230,216,.3);background:rgba(24,27,33,.96)}
+#lsMain{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;text-align:left;white-space:normal;padding:5px 6px;border-radius:10px;font-size:13.5px;line-height:1.45;color:#ece6d8}
+#lsTag{flex:0 0 auto;font-weight:600;font-size:12px;line-height:1.3;color:#17150f;background:#e9c98a;border-radius:999px;padding:2px 8px;margin-top:1px;white-space:nowrap}
+#lesson.ok #lsTag{background:#e9dfc6}
+#pTime{flex-direction:column;align-items:stretch;gap:6px}
+#era{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x}
+#era::-webkit-scrollbar{display:none}
+#era div{flex:0 0 78%;min-width:0;scroll-snap-align:center;box-sizing:border-box;border:1px solid rgba(236,230,216,.14);border-radius:9px;padding:6px 9px;font-size:12px;line-height:1.45;color:#a9a497;white-space:normal;transition:border-color .5s,color .5s}
+#era div b{display:block;font-weight:600;font-size:12.5px;color:#cfc8b6}
+#era div i{font-style:normal;color:#e9c98a;font-size:11.5px}
+#era div{cursor:pointer;user-select:none;-webkit-user-select:none}
+#era div.past{color:#bdb7a8}
+#era div.on{border-color:#e9a15a;color:#ece6d8}#era div.on b{color:#f6efdf}
+#leg{bottom:calc(186px + env(safe-area-inset-bottom,0px))}
+#cap{bottom:calc(214px + env(safe-area-inset-bottom,0px))}
+
+#dropR{top:calc(170px + env(safe-area-inset-top,0px))}
+#split span{top:calc(150px + env(safe-area-inset-top,0px))}
+body.riding #pPlaces{opacity:0;pointer-events:none}
+body.riding #lesson{visibility:hidden}
+/* ---- simplified layout: one row each for places, tools, tabs ---- */
+#pPlaces button{flex:1 1 auto;padding:8px 6px;text-align:center}
+#tp button,#tp #tReset{width:40px}#tp #tRate{min-width:46px}#tp #tPlay{width:48px}
+#pTools button,#pViews button{flex:1 1 0;padding:9px 0;text-align:center}
+#tabs button{padding:8px 16px}
+#seaRow{display:flex;align-items:center;gap:14px;margin-bottom:8px;padding:4px 18px;font-size:13px;color:#cfc8b6;background:rgba(14,16,19,.78);border:1px solid rgba(236,230,216,.13);border-radius:999px}
+#seaRow input{flex:1;width:auto;min-width:0}
+#bar{position:relative}
+#bMore{width:40px;height:40px;padding:0;display:grid;place-items:center;background:rgba(14,16,19,.78);border:1px solid rgba(236,230,216,.13);color:#cfc9ba}
+#bMore svg{width:18px;height:18px;fill:currentColor;display:block}
+#bMore[aria-expanded=true]{background:rgba(236,230,216,.14);color:#f3ecdc}
+#more{position:absolute;right:0;bottom:calc(100% + 8px);z-index:2;display:flex;flex-direction:column;min-width:168px;padding:6px;background:rgba(13,15,18,.97);border:1px solid rgba(236,230,216,.16);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#more button{text-align:left;padding:11px 12px;border-radius:9px;font-size:14px;color:#ece6d8}
+@media(hover:hover){#more button:hover{background:rgba(236,230,216,.1)}}
+
+/* ---- hand tool, guide markers ---- */
+#pTools button.hand{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding-left:10px;padding-right:12px}
+#pTools button.hand svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;display:block}
+#lsMain{align-items:flex-start}
+#lsTxt{display:block;min-width:0}
+#lsGoal{display:block;font-style:normal;font-size:12px;line-height:1.4;color:#a9a497;margin-bottom:2px}
+#lsGoal:empty{display:none}
+#lsDo{display:block}
+#lesson:not(.ok) #lsDo{color:#ffe2a6;font-weight:600}
+#lsNext{flex:0 0 auto;align-self:center;font-size:13px;padding:8px 12px;color:#cfc9ba;border:1px solid rgba(236,230,216,.22)}
+#lesson.ok #lsNext{background:#e9c98a;color:#17150f;border-color:transparent;font-weight:600}
+#guide{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#gLine{position:absolute;inset:0;width:100%;height:100%}
+#gLine line{stroke:#ffd27a;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 9;animation:gdash .7s linear infinite;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}
+#gLine polygon{fill:#ffd27a;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}
+.gt,.gc{position:absolute;left:0;top:0;width:0;height:0}
+.gt i{position:absolute;left:-25px;top:-25px;width:50px;height:50px;box-sizing:border-box;border-radius:50%;border:2.5px solid #ffd27a;box-shadow:0 0 0 1.5px rgba(0,0,0,.45),0 0 16px rgba(255,200,90,.75),inset 0 0 10px rgba(255,200,90,.35);
+  background:conic-gradient(rgba(255,210,122,.7) calc(var(--p,0)*1turn),rgba(255,210,122,.1) 0);animation:gpulse 1.25s ease-in-out infinite}
+.gt span{position:absolute;left:0;top:30px;transform:translateX(-50%);white-space:nowrap;font-size:12.5px;font-weight:600;line-height:1.2;color:#17150f;background:#ffd27a;border-radius:999px;padding:4px 9px;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+.gt.off i{width:30px;height:30px;left:-15px;top:-15px}.gt.off span{top:20px}
+.gc i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:#7fd4ff;border:2px solid #fff;box-shadow:0 0 0 0 rgba(127,212,255,.7);animation:gping 1.6s ease-out infinite}
+.gc::before{content:"";position:absolute;left:-.75px;bottom:6px;width:1.5px;height:var(--h,24px);background:rgba(255,255,255,.85)}
+.gc span{position:absolute;left:0;bottom:30px;white-space:nowrap;font-size:12.5px;line-height:1.3;color:#f6efdf;background:rgba(10,14,20,.88);border:1px solid rgba(127,212,255,.6);border-radius:8px;padding:4px 8px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.gc span{bottom:calc(var(--h,24px) + 6px)}
+.gc span b{display:block;color:#8fdcff;font-weight:600;font-variant-numeric:tabular-nums}
+.gc.d::before{bottom:auto;top:6px}.gc.d span{bottom:auto;top:calc(var(--h,24px) + 6px)}
+#gPtr{position:absolute;left:0;top:0;width:0;height:0}
+#gPtr::after{content:"";position:absolute;left:-9px;top:-16px;border:9px solid transparent;border-top:13px solid #ffd27a;border-bottom:0;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8));animation:gbob .8s ease-in-out infinite}
+.gdo{animation:gdo 1.1s ease-in-out infinite!important}
+#tabs button.gdo,#pTools button.gdo,#pViews button.gdo{color:#17150f!important}
+@keyframes gpulse{0%,100%{transform:scale(.84)}50%{transform:scale(1.08)}}
+@keyframes gping{0%{box-shadow:0 0 0 0 rgba(127,212,255,.75)}100%{box-shadow:0 0 0 16px rgba(127,212,255,0)}}
+@keyframes gbob{0%,100%{transform:translateY(-5px)}50%{transform:translateY(1px)}}
+@keyframes gdo{0%,100%{background-color:#ffd27a;box-shadow:0 0 0 0 rgba(255,210,122,.0)}50%{background-color:#ffe9bd;box-shadow:0 0 0 3px rgba(255,210,122,.55)}}
+@keyframes gdash{to{stroke-dashoffset:-11}}
+#seaRow.gdo{color:#17150f}
+@media(prefers-reduced-motion:reduce){.gt i,.gc i,#gPtr::after,.gdo,#gLine line{animation:none!important}.gdo{background-color:#ffd27a}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="xf" hidden></canvas>
+<div id="ui">
+  <div class="grp" id="pPlaces"></div>
+  <div id="hd"><h1 class="sf" id="scName"></h1><div id="scSub"></div><p id="real"></p></div>
+  <div id="clock"><div id="tp" role="toolbar" aria-label="时间"><button id="tReset" data-tip="重置   ⇧R" aria-label="让此地重新开始"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a5.8 5.8 0 1 1-5.6 7.3l1.6-.4A4.2 4.2 0 1 0 5 4.9L6.9 6.6H1.9V1.6l1.9 1.9A5.8 5.8 0 0 1 8 2.2z"/></svg><span>重置</span></button><button id="tRate" data-tip="切换速度" aria-label="速度">1×</button><button id="tPlay" data-tip="暂停   空格" aria-label="暂停"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.6 2.6h3v10.8h-3zM9.4 2.6h3v10.8h-3z"/></svg></button></div><div id="yrs" class="sf">0</div><div id="unit">年</div><div id="tnote"><button id="tUndo" hidden>撤销重置</button></div></div>
+  <div id="split" hidden><span id="thenL"></span><span id="nowL">现在</span></div>
+  <div id="leg" hidden></div>
+  <div id="dropR" hidden></div>
+  <div id="cap" class="sf"></div>
+  <div id="dock">
+    <div id="lesson"><button id="lsMain"><b id="lsTag"></b><span id="lsTxt"><i id="lsGoal"></i><span id="lsDo"></span></span></button><button id="lsNext" hidden>跳过</button></div>
+    <div id="tray">
+      <label id="seaRow" hidden>海平面 <input id="sSea" type="range" min="0" max="1295" value="280" aria-label="海平面"></label>
+      <div class="grp" id="pTools"></div>
+      <div class="grp" id="pViews" hidden></div>
+      <div id="pTime" hidden><div id="era"></div></div>
+    </div>
+    <div id="bar"><div class="grp" id="tabs"></div><button id="bMore" aria-label="更多" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg></button>
+      <div id="more" hidden><button id="bSnd" aria-pressed="false">声音：关</button><button id="bLink">复制链接</button></div></div>
+  </div>
+  
+  <div id="linkbox" hidden>复制此链接：<input id="linktxt" readonly></div>
+  <div id="guide" hidden><svg id="gLine" hidden><line/><polygon/></svg><div class="gt" id="gA" hidden><i></i><span></span></div><div class="gt" id="gB" hidden><i></i><span></span></div><div id="gNotes"></div><div id="gPtr" hidden></div></div>
+</div>
+<div id="fail" hidden><div><b class="sf" style="font-size:24px;font-weight:400;color:#f3ecdc">山河课堂</b><br><br><span id="failmsg">本作品在显卡上模拟水流与侵蚀，需要支持浮点渲染目标的 WebGL2。此浏览器不支持，因此这里无法如实呈现任何内容。</span></div></div>
+<script src="./game.js"></script>
+</body>
+</html>
