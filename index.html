@@ -283,9 +283,9 @@ html,body{background:#0b0a1f}
 #rotate svg{width:64px;height:64px;color:#eef4ff;stroke-width:1.6;animation:rotphone 2.4s ease-in-out infinite}
 @keyframes rotphone{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 #rotate button{margin-top:8px;background:rgba(238,244,255,.12);border:1px solid rgba(238,244,255,.35);border-radius:999px;padding:12px 22px;font-size:13px;color:rgba(238,244,255,.88);letter-spacing:.2em;touch-action:manipulation}
+/* 竖屏触屏显示横屏提示；横屏或点了「仍然竖屏玩」(.off) 后隐藏。显隐由 rotate.js 同步视口。 */
 @media (orientation:portrait) and (pointer:coarse){#rotate:not(.off){display:flex}}
-/* 小红书等内嵌小工具常锁竖屏，转手机也改不了网页方向；不要挡住开玩 */
-html.xhs-embed #rotate{display:none!important}
+#rotate.off{display:none!important}
 .ld{color:#cfc6ea}
 #title .brand h1{color:#fff7ec;text-shadow:0 2px 18px rgba(0,0,0,.35)}
 #title .brand p,#title .eyebrow,#title .brand .en,#title .chips{color:#c9c0e6}
