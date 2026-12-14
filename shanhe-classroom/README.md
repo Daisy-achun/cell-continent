@@ -40,14 +40,21 @@ cd shanhe-classroom
 npm run pack
 ```
 
-会得到 `shanhe-classroom-dist.zip`（约 0.5–1 MB）。zip **根目录**就是 `index.html` 和 `game.js`，不要再包一层文件夹。
+会得到 `shanhe-classroom-dist.zip`。zip **根目录**必须包含：
 
-2. 提交时用这个 zip，或解压后上传整个文件夹（入口必须是根上的 `index.html`）。
+| 文件 | 作用 |
+| --- | --- |
+| `index.html` | 入口 |
+| `game.js` | 逻辑 |
+| `preview.png` | 抖音预览页作品卡片封面 |
+| `metadata.jsonl` | 作品名称 / 描述等元数据 |
 
-3. 本包特点（对照抖音常见 H5 / 兴趣卡落地页要求）：
+不要再包一层文件夹。
+
+2. 提交时直接上传这个 zip。
+
+3. 本包特点：
    - 入口是 `index.html`，脚本用相对路径 `./game.js`
-   - **无外链 CDN**（字体用系统字体，资源都打在包内）
-   - 竖屏优先，适合信息流里打开
-   - 体积远小于常见包体上限
-
-若要接到抖音「兴趣卡」工程（OpenCard + 落地页），把本 `dist/` 当作完整 H5 底稿交给兴趣卡 CLI / AI 工坊做接入即可。
+   - **无外链 CDN**
+   - 竖屏优先
+   - 已含校验要求的 `preview.png` 与 `metadata.jsonl`

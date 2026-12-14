@@ -18,10 +18,16 @@ esbuild.buildSync({
 });
 
 fs.copyFileSync(path.join(root, 'index.html'), path.join(dist, 'index.html'));
+for (const f of ['preview.png', 'metadata.jsonl']) {
+  fs.copyFileSync(path.join(root, f), path.join(dist, f));
+}
 
 const kb = (n) => (n / 1024).toFixed(0);
-const htmlSize = fs.statSync(path.join(dist, 'index.html')).size;
-const jsSize = fs.statSync(path.join(dist, 'game.js')).size;
-console.log('dist/index.html', kb(htmlSize), 'KB');
-console.log('dist/game.js', kb(jsSize), 'KB');
-console.log('dist total', kb(htmlSize + jsSize), 'KB');
+const files = ['index.html', 'game.js', 'preview.png', 'metadata.jsonl'];
+let total = 0;
+for (const f of files) {
+  const n = fs.statSync(path.join(dist, f)).size;
+  total += n;
+  console.log(`dist/${f}`, kb(n), 'KB');
+}
+console.log('dist total', kb(total), 'KB');
