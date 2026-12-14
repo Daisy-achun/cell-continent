@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="山河课堂是一个横屏的中国河流地貌互动模拟器，适合在电脑或横置手机上学习地理。五个场景（壶口瀑布、长江三峡瞿塘峡、黄土高原董志塬、黄河三角洲、都江堰）的地形来自真实高程数据，可以在上面降雨、放洪水、筑坝、挖掘，实时观察流水侵蚀与泥沙堆积。每个场景配有操作提示、随操作出现的讲解和地质演化年表。深色三维地形沙盘风格，类似地理沙盒、侵蚀模拟、地貌演化教学工具。">
+<meta name="description" content="山河课堂是中国河流地貌互动模拟器，适合 16:9 小窗与触屏操作，也可在手机竖屏中使用。五个场景（壶口瀑布、长江三峡瞿塘峡、黄土高原董志塬、黄河三角洲、都江堰）的地形来自真实高程数据，可以在上面降雨、放洪水、筑坝、挖掘，实时观察流水侵蚀与泥沙堆积。每个场景配有操作提示、随操作出现的讲解和地质演化年表。深色三维地形沙盘风格，类似地理沙盒、侵蚀模拟、地貌演化教学工具。">
 <meta name="format-detection" content="telephone=no">
 <title>山河课堂 · 中国河流地貌模拟器</title>
 <style>
-html,body{height:100%}
-body{margin:0;background:#07090c;color:#ece6d8;color-scheme:dark;overflow:hidden;
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#07090c;color:#ece6d8;color-scheme:dark;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#07090c}
@@ -106,7 +106,7 @@ body.riding #cap{bottom:calc(52px + env(safe-area-inset-bottom,0px));font-size:2
 
 /* ---- landscape classroom edition ---- */
 body{background:#07090c}
-#app{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#07090c;container-type:size}
+#app{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#07090c;container-type:size}
 #pPlaces{position:absolute;pointer-events:auto;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));transition:opacity .8s;touch-action:pan-x;justify-content:center}
 #pPlaces button{padding:8px 14px;font-size:13.5px;flex:0 0 auto}
 #hd{top:calc(54px + env(safe-area-inset-top,0px))}
@@ -192,6 +192,17 @@ body.riding #lesson{visibility:hidden}
 @keyframes gdash{to{stroke-dashoffset:-11}}
 #seaRow.gdo{color:#17150f}
 @media(prefers-reduced-motion:reduce){.gt i,.gc i,#gPtr::after,.gdo,#gLine line{animation:none!important}.gdo{background-color:#ffd27a}}
+/* 16:9 小窗：压缩说明条，不改地形渲染 */
+@media (max-height:460px){
+  #hd p,#scSub{display:none}
+  #hd{top:calc(46px + env(safe-area-inset-top,0px))}
+  #clock{top:calc(44px + env(safe-area-inset-top,0px))}
+  #yrs{font-size:22px}
+  #lesson{padding:3px}
+  #lsMain{font-size:12px;padding:3px 5px}
+  #leg{bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+  #cap{bottom:calc(130px + env(safe-area-inset-bottom,0px));font-size:15px}
+}
 </style>
 </head>
 <body>
