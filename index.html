@@ -268,10 +268,10 @@ body.touch .tbtns{right:max(16px,env(safe-area-inset-right));bottom:max(20px,env
   body.touch #card{top:max(12px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));width:min(400px,calc(100vw - 40px))}
 }
 /* 假横屏：rotate(90deg) 后逻辑左≈原 top（易被小红书胶囊挡住），用 --fl-* 做换算后的边距 */
-:root{--fl-left:max(72px,env(safe-area-inset-top,0px));--fl-top:max(14px,env(safe-area-inset-right,0px));--fl-right:max(14px,env(safe-area-inset-bottom,0px));--fl-bottom:max(14px,env(safe-area-inset-left,0px))}
+:root{--fl-left:max(72px,env(safe-area-inset-top,0px));--fl-top:max(8px,env(safe-area-inset-right,0px));--fl-right:max(12px,env(safe-area-inset-bottom,0px));--fl-bottom:max(12px,env(safe-area-inset-left,0px))}
 body.force-land.touch #quest{left:var(--fl-left);top:var(--fl-top);max-width:calc(100vh - var(--fl-left) - var(--fl-right) - 180px);padding:7px 12px}
 body.force-land.touch .q-title{white-space:normal;line-height:1.35;font-size:14px;max-width:100%}
-body.force-land.touch .tools{top:var(--fl-top);right:var(--fl-right);gap:4px}
+body.force-land.touch .tools{top:var(--fl-top);right:var(--fl-right);gap:4px;align-items:flex-start}
 body.force-land.touch .tool{min-width:40px;min-height:40px;padding:5px;border-radius:12px}
 body.force-land.touch #region{top:var(--fl-top);left:50%;transform:translateX(-50%);bottom:auto;max-width:min(320px,calc(100vh - var(--fl-left) - var(--fl-right) - 200px))}
 body.force-land.touch .bl{left:var(--fl-left);top:auto;bottom:calc(var(--fl-bottom) + 112px)}

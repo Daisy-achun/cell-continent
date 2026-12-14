@@ -279,25 +279,22 @@
     var insetRight = sa.right != null ? Math.max(0, ww - Number(sa.right)) : 0;
     var insetBottom = sa.bottom != null ? Math.max(0, wh - Number(sa.bottom)) : 0;
     var padTop = insetTop;
-    var padRight = insetRight;
     try {
       var mb = (info && info.menuButtons) || {};
       var caps = [mb.capsule, mb.back, mb.me, mb.share];
       for (var i = 0; i < caps.length; i++) {
         var r = caps[i];
         if (!r || !(r.width > 0) || !(r.height > 0)) continue;
+        // 胶囊在原视口顶部 → 假横屏后只挤占逻辑左侧，不要当成「上边距」
         if (r.bottom != null) padTop = Math.max(padTop, Number(r.bottom) || 0);
-        // 胶囊多在右上：逻辑顶≈原右，用窗口右缘到胶囊左缘的空隙
-        if (r.left != null && ww > 0) {
-          padRight = Math.max(padRight, Math.max(0, ww - Number(r.left)));
-        }
       }
     } catch (e) {}
-    // 逻辑左←原 top（含胶囊）；逻辑上←原 right；逻辑右←原 bottom；逻辑下←原 left
+    // 逻辑左←原 top（含胶囊）；逻辑上←原 right（通常很小，按钮应贴顶）
+    // 逻辑右←原 bottom；逻辑下←原 left
     root.style.setProperty('--fl-left', Math.max(72, padTop + 12) + 'px');
-    root.style.setProperty('--fl-top', Math.max(14, padRight + 10) + 'px');
-    root.style.setProperty('--fl-right', Math.max(14, insetBottom + 10) + 'px');
-    root.style.setProperty('--fl-bottom', Math.max(14, insetLeft + 10) + 'px');
+    root.style.setProperty('--fl-top', Math.max(8, insetRight + 6) + 'px');
+    root.style.setProperty('--fl-right', Math.max(12, insetBottom + 8) + 'px');
+    root.style.setProperty('--fl-bottom', Math.max(12, insetLeft + 8) + 'px');
   }
 
   function readXhsInfo(info) {
