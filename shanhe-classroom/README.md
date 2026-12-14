@@ -40,21 +40,23 @@ cd shanhe-classroom
 npm run pack
 ```
 
-会得到 `shanhe-classroom-dist.zip`。zip **根目录**必须包含：
+会得到 `山河课堂.zip`。zip **根目录**只能有这三个文件 + `assets/`：
 
-| 文件 | 作用 |
-| --- | --- |
-| `index.html` | 入口 |
-| `game.js` | 逻辑 |
-| `preview.png` | 抖音预览页作品卡片封面 |
-| `metadata.jsonl` | 作品名称 / 描述等元数据 |
+```text
+山河课堂.zip
+├── index.html
+├── preview.png
+├── metadata.jsonl
+└── assets/
+    └── game.js
+```
 
-不要再包一层文件夹。
+不要再包一层文件夹，也不要把 `game.js` 放在根目录。
 
-2. 提交时直接上传这个 zip。
+2. 提交时直接上传 `山河课堂.zip`。
 
 3. 本包特点：
-   - 入口是 `index.html`，脚本用相对路径 `./game.js`
+   - 入口是 `index.html`，脚本相对路径 `./assets/game.js`
    - **无外链 CDN**
    - 竖屏优先
    - 已含校验要求的 `preview.png` 与 `metadata.jsonl`
