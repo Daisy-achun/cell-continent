@@ -4,7 +4,11 @@
    这里改用：
    1) miniTool.getWindowInfo 的 screen 宽高（若会随旋转变）
    2) miniTool 陀螺仪角速度：用户转手机约 90° 后视为已横屏
-   3) 点主提示「请把手机横过来」也可确认进入（不是额外选择按钮） */
+   3) 点主提示「请把手机横过来」也可确认进入（不是额外选择按钮）
+
+   进门规则：
+   - 横屏提示只在进游戏前出现一次；确认横屏 / 点「仍然竖屏玩」后永久关掉
+   - 进门后：手机横着 → 横屏操作（必要时假横屏）；竖着 → 竖屏操作 */
 (function () {
   var el = document.getElementById('rotate');
   var btn = document.getElementById('rotOk');
@@ -12,7 +16,7 @@
   var main = el && el.querySelector('[data-rot-main]');
   if (!el || !btn || !stage) return;
 
-  var allowPortrait = false;
+  var gateDone = false;
   var forced = false;
   var xhsLand = false;
   var gyroLand = false;
@@ -44,7 +48,6 @@
   function deviceLandscape() {
     if (viewportLandscape()) return true;
     if (xhsLand || gyroLand || userConfirmLand) return true;
-    // 注意：小工具里 screen.orientation 经常一直是 portrait，不能当成“一定竖着”
     try {
       var t = screen.orientation && screen.orientation.type;
       if (t && String(t).indexOf('landscape') === 0) return true;
@@ -69,55 +72,69 @@
     if (forced === on) return;
     forced = on;
     document.body.classList.toggle('force-land', on);
+    if (on) pollXhs();
     try {
       window.dispatchEvent(new Event('resize'));
     } catch (e) {}
   }
 
+  function finishGate() {
+    if (gateDone) return;
+    gateDone = true;
+    el.classList.add('off');
+  }
+
   function sync() {
     var coarse = isCoarsePointer();
-
-    if (allowPortrait || !coarse) {
+    if (!coarse) {
       el.classList.add('off');
       setForced(false);
       stopGyro();
       return;
     }
 
-    if (viewportLandscape()) {
-      el.classList.add('off');
-      setForced(false);
-      stopGyro();
-      return;
-    }
+    var land = deviceLandscape();
 
-    if (deviceLandscape()) {
-      el.classList.add('off');
-      setForced(true);
-      // 假横屏时继续听陀螺仪，方便转回竖屏时退出
+    // 进游戏前：只挡一次；横过来或主动进门后不再出现
+    if (!gateDone) {
+      if (land) {
+        finishGate();
+        setForced(!viewportLandscape());
+        startGyro();
+        return;
+      }
+      el.classList.remove('off');
+      setForced(false);
       startGyro();
       return;
     }
 
-    el.classList.remove('off');
-    setForced(false);
-    startGyro();
+    // 已进门：永远隐藏提示；横屏横操作，竖屏竖操作
+    el.classList.add('off');
+    if (land) {
+      setForced(!viewportLandscape());
+      startGyro();
+    } else {
+      // 转回竖屏：清掉“点确认横屏”的粘性，避免一直锁在假横屏
+      userConfirmLand = false;
+      setForced(false);
+      startGyro();
+    }
   }
 
   function enterLandscape() {
-    if (allowPortrait) return;
     userConfirmLand = true;
     gyroLand = true;
+    finishGate();
     sync();
   }
 
   function enterPortraitPlay() {
-    allowPortrait = true;
     userConfirmLand = false;
     gyroLand = false;
-    el.classList.add('off');
+    finishGate();
     setForced(false);
-    stopGyro();
+    sync();
   }
 
   btn.addEventListener('click', function (e) {
@@ -126,7 +143,6 @@
     enterPortraitPlay();
   });
 
-  // 点主文案 / 图标 = 我已经横过来了（确认进入），不是额外的“选择按钮”
   function bindMainConfirm(node) {
     if (!node) return;
     node.addEventListener('click', function (e) {
@@ -168,10 +184,9 @@
     } else if (moving && rate < 0.28) {
       moving = false;
       if (accum > 0.85) {
-        if (!forced && !allowPortrait) {
+        if (!forced) {
           gyroLand = true;
-        } else if (forced && !allowPortrait) {
-          // 再转回来 → 退出假横屏，重新提示
+        } else {
           gyroLand = false;
           userConfirmLand = false;
         }
@@ -253,11 +268,44 @@
     }
   } catch (e) {}
 
+  // force-land 的 rotate(90deg) 把「逻辑左」映到原视口 top，需把安全区/胶囊换算成 --fl-*
+  function applyForceLandInsets(info) {
+    var root = document.documentElement;
+    var ww = Number(info && info.windowWidth) || window.innerWidth || 0;
+    var wh = Number(info && info.windowHeight) || window.innerHeight || 0;
+    var sa = (info && info.safeArea) || {};
+    var insetTop = Number(sa.top) || 0;
+    var insetLeft = Number(sa.left) || 0;
+    var insetRight = sa.right != null ? Math.max(0, ww - Number(sa.right)) : 0;
+    var insetBottom = sa.bottom != null ? Math.max(0, wh - Number(sa.bottom)) : 0;
+    var padTop = insetTop;
+    var padRight = insetRight;
+    try {
+      var mb = (info && info.menuButtons) || {};
+      var caps = [mb.capsule, mb.back, mb.me, mb.share];
+      for (var i = 0; i < caps.length; i++) {
+        var r = caps[i];
+        if (!r || !(r.width > 0) || !(r.height > 0)) continue;
+        if (r.bottom != null) padTop = Math.max(padTop, Number(r.bottom) || 0);
+        // 胶囊多在右上：逻辑顶≈原右，用窗口右缘到胶囊左缘的空隙
+        if (r.left != null && ww > 0) {
+          padRight = Math.max(padRight, Math.max(0, ww - Number(r.left)));
+        }
+      }
+    } catch (e) {}
+    // 逻辑左←原 top（含胶囊）；逻辑上←原 right；逻辑右←原 bottom；逻辑下←原 left
+    root.style.setProperty('--fl-left', Math.max(72, padTop + 12) + 'px');
+    root.style.setProperty('--fl-top', Math.max(14, padRight + 10) + 'px');
+    root.style.setProperty('--fl-right', Math.max(14, insetBottom + 10) + 'px');
+    root.style.setProperty('--fl-bottom', Math.max(14, insetLeft + 10) + 'px');
+  }
+
   function readXhsInfo(info) {
     if (!info) return;
     var sw = Number(info.screenWidth) || 0;
     var sh = Number(info.screenHeight) || 0;
     if (sw > 0 && sh > 0) xhsLand = sw > sh;
+    applyForceLandInsets(info);
     sync();
   }
 
@@ -267,7 +315,6 @@
     Promise.resolve(mt.getWindowInfo()).then(readXhsInfo).catch(function () {});
   }
 
-  // 非小红书环境：网页 DeviceOrientation 仍可用作兜底
   if (!inXhs()) {
     try {
       window.addEventListener('deviceorientation', function (e) {
