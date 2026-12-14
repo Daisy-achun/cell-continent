@@ -1095,20 +1095,26 @@ function panBy(dx,dy){const s=2*cam.dist*cam.th/Math.max(1,cv.clientHeight),f=ca
 function toolDown(h){lastHit=h;lastSent=h;U[S.tool]=1;gdDown(h);if(S.tool==='x')startDrop(h);else if(S.tool==='c'){if(!S.cut)setCut(true);cutDrag(h)}else if(S.tool==='v'){pushEv('v',h.u,h.v);applyLast();say('火山口张开了。地面隆起，随即喷发；熔岩冷却成岩石，还可能堵塞河流。',5)}else{pushEv(S.tool,h.u,h.v);applyLast();toolStep=T()}}
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ptr.set(e.pointerId,[e.clientX,e.clientY]);const first=!S.touched;touch();$('linkbox').hidden=true;if(S.ride){endRide();pmode='orbit';return}
-  if(S.replay){if(ptr.size>1){pmode='two';const p=[...ptr.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}else pmode=S.tool==='n'&&(e.button===2||e.shiftKey)===!!S.hm?'pan':'orbit';return}
+  if(S.replay){if(ptr.size>1){pmode='two';const p=[...ptr.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);pinchMid=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]}else pmode=S.tool==='n'&&(e.button===2||e.shiftKey)===!!S.hm?'pan':'orbit';return}
   if(ptr.size===1){if(S.tool==='n'){pmode=(e.button===2||e.shiftKey)===!!S.hm?'pan':'orbit';return}const h=(e.button===2||e.shiftKey)?null:pick(e.clientX,e.clientY);if(h){pmode='tool';toolDown(h);if(first&&S.tool==='w')say(COARSE?'下雨了。单指拖动可旋转大地，双指捏合缩放。':'下雨了。拖动暗处，或按住右键拖动，即可旋转大地。',5)}else if(COARSE&&BR[S.tool])pmode=null;else pmode='orbit'}
-  else{if(pmode==='tool'&&BR[S.tool]){pushEv('e',0,0);applyLast()}pmode='two';const p=[...ptr.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}});
-let pinch=0;
+  else{if(pmode==='tool'&&BR[S.tool]){pushEv('e',0,0);applyLast()}pmode='two';const p=[...ptr.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);pinchMid=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]}});
+let pinch=0,pinchMid=null;
+// 双指缩放：绕两指中点对应的大地点缩放（指哪缩哪），并跟随中点平移
+function pinchZoom(mx,my,z1){const z0=S.zoom;z1=clamp(z1,ZMIN,2);if(Math.abs(z1-z0)<1e-6)return;const hit=pick(mx,my);S.zoom=z1;S.czoom=z1;
+  if(!hit)return;const px=hit.u*2-1,pz=hit.v*2-1,k=1-z1/z0;S.pan[0]=clamp(S.pan[0]+(px-S.pan[0])*k,-1,1);S.pan[1]=clamp(S.pan[1]+(pz-S.pan[1])*k,-1,1);S.tgc[0]=S.pan[0];S.tgc[2]=S.pan[1]}
 cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);
   if(!o){if(e.pointerType==='mouse'&&!S.ride){S.hover=pick(e.clientX,e.clientY)}return}
   const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(pmode==='tool'){const h=pick(e.clientX,e.clientY);if(h){lastHit=h;if(S.tool==='c')cutDrag(h)}}
   else if(pmode==='pan')panBy(dx,dy);
   else if(pmode==='orbit'){S.az-=dx*.006;S.el=clamp(S.el+dy*.005,.12,1.45)}
-  else if(pmode==='two'&&ptr.size>=2){const p=[...ptr.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(pinch>0)S.zoom=clamp(S.zoom*pinch/d,ZMIN,2);pinch=d}});
+  else if(pmode==='two'&&ptr.size>=2){const p=[...ptr.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),mx=(p[0][0]+p[1][0])/2,my=(p[0][1]+p[1][1])/2;
+    if(pinchMid)panBy(mx-pinchMid[0],my-pinchMid[1]);
+    if(pinch>0)pinchZoom(mx,my,S.zoom*pinch/d);
+    pinch=d;pinchMid=[mx,my]}});
 const pup=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
   if(pmode==='tool'&&BR[S.tool]){pushEv('e',0,0);applyLast()}
-  if(ptr.size===0)pmode=null;else if(pmode==='two')pmode=S.tool==='n'&&!S.hm?'pan':'orbit'};
+  if(ptr.size===0){pmode=null;pinch=0;pinchMid=null}else if(pmode==='two'){pmode=S.tool==='n'&&!S.hm?'pan':'orbit';pinch=0;pinchMid=null}};
 cv.addEventListener('pointerup',pup);cv.addEventListener('pointercancel',pup);
 cv.addEventListener('wheel',e=>{e.preventDefault();touch();if(S.ride)endRide();S.zoom=clamp(S.zoom*Math.exp(e.deltaY*.0012),ZMIN,2)},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1167,7 +1173,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden||lost||!G.A)
   if(DR.on)dropTick(dt,time);
   {const pn=S.pan,rc=pmode?0:sst(.85,1.15,S.zoom)*Math.min(1,dt*3);pn[0]-=pn[0]*rc;pn[1]-=pn[1]*rc; // zoomed right out, the view drifts back to the middle
    const by=.07+.1*(1-S.czoom),gy=G.hgt?hAt((pn[0]+1)/2,(pn[1]+1)/2)*2/N*VE:by,want=DR.on?[DR.u*2-1,DR.h*2/N*VE,DR.v*2-1]:[pn[0],lerp(by,gy,sst(.62,.3,S.czoom)),pn[1]],
-     off=Math.abs(S.tgc[0]-want[0])+Math.abs(S.tgc[2]-want[2]),k=pmode==='pan'?1-Math.exp(-dt*20):DR.on||off>.002?1-Math.exp(-dt*3):1;for(let i=0;i<3;i++)if(i!==1)S.tgc[i]=lerp(S.tgc[i],want[i],k);
+     off=Math.abs(S.tgc[0]-want[0])+Math.abs(S.tgc[2]-want[2]),k=pmode==='pan'||pmode==='two'?1-Math.exp(-dt*20):DR.on||off>.002?1-Math.exp(-dt*3):1;for(let i=0;i<3;i++)if(i!==1)S.tgc[i]=lerp(S.tgc[i],want[i],k);
       if(pmode!=='tool')S.tgc[1]=lerp(S.tgc[1],want[1],DR.on?k:1-Math.exp(-dt*4))} // the view does not bob up while a dam or ridge is being raised under it
   // lightning: drawn over the heaviest storm (never with reduced motion); thunder follows it when sound is on
   {const u=S.stormU;let z=0,j=-1;if(u&&!RM)for(let i=0;i<6;i++)if(u[i*4+2]>z){z=u[i*4+2];j=i}
