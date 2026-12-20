@@ -5,6 +5,8 @@ giant plant cell: walk, jump in low gravity, fly with a jetpack, and learn the s
 
 Everything on screen and everything you hear is made by code when the page opens: no model, texture or sound files.
 
+同仓库还有 **山河课堂**（`shanhe-classroom/`）：中国河流地貌竖屏模拟器，打包形态与本项目相同（`dist/index.html` + `dist/game.js`），可直接打 zip 上传。详见该目录 README。
+
 ## Run
 
 ```bash
